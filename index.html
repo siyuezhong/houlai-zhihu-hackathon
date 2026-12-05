@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知乎黑客松 S3 · 赛道二｜多分支故事树 · 3 个项目方向</title>
+<style>
+  :root{
+    --ink:#1a1a1f;
+    --ink-2:#4a4a55;
+    --ink-3:#7a7a88;
+    --line:#e6e6ec;
+    --bg:#f7f7f9;
+    --card:#ffffff;
+    --blue:#0066ff;
+    --blue-soft:#eef4ff;
+    --accent-1:#5b4ee8;
+    --accent-2:#e8574e;
+    --accent-3:#1f9e6e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:56px 24px 88px;}
+
+  /* ---------- header ---------- */
+  header{margin-bottom:44px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.04em;color:var(--blue);
+    background:var(--blue-soft);border-radius:100px;padding:6px 14px;font-weight:600;
+  }
+  h1{
+    font-size:34px;line-height:1.35;margin:20px 0 14px;letter-spacing:-.01em;font-weight:700;
+  }
+  .oneline{
+    font-size:17px;color:var(--ink-2);margin:0 0 24px;max-width:46em;
+  }
+  .oneline strong{color:var(--ink);font-weight:600;}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px;
+  }
+  .chip{
+    font-size:13px;color:var(--ink-2);background:var(--card);
+    border:1px solid var(--line);border-radius:8px;padding:6px 12px;
+  }
+  .chip b{color:var(--ink);font-weight:600;}
+
+  /* ---------- section ---------- */
+  h2{
+    font-size:14px;letter-spacing:.08em;color:var(--ink-3);
+    text-transform:uppercase;font-weight:600;
+    margin:52px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);
+  }
+
+  /* ---------- insight ---------- */
+  .insights{display:grid;gap:12px;}
+  .insight{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;
+  }
+  .insight p{margin:0 0 10px;font-size:15px;color:var(--ink-2);}
+  .insight p:last-child{margin-bottom:0;}
+  .insight .k{color:var(--ink);font-weight:600;}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:0;margin-bottom:24px;overflow:hidden;
+  }
+  .card-top{padding:26px 28px 0;}
+  .num{
+    font-size:12px;font-weight:700;letter-spacing:.08em;
+    display:inline-block;padding:4px 10px;border-radius:6px;color:#fff;
+  }
+  .c1 .num{background:var(--accent-1);}
+  .c2 .num{background:var(--accent-2);}
+  .c3 .num{background:var(--accent-3);}
+  .card h3{
+    font-size:23px;margin:14px 0 6px;letter-spacing:-.01em;font-weight:700;
+  }
+  .tagline{font-size:15px;color:var(--ink-3);margin:0 0 22px;}
+
+  .rows{border-top:1px solid var(--line);}
+  .row{
+    display:grid;grid-template-columns:132px 1fr;gap:20px;
+    padding:18px 28px;border-bottom:1px solid var(--line);
+  }
+  .row:last-child{border-bottom:none;}
+  .row dt{
+    font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.02em;padding-top:2px;
+  }
+  .row dd{margin:0;font-size:15px;color:var(--ink-2);}
+  .row dd .hi{color:var(--ink);font-weight:600;}
+  .row dd ul{margin:0;padding-left:18px;}
+  .row dd li{margin-bottom:7px;}
+  .row dd li:last-child{margin-bottom:0;}
+  .row dd p{margin:0 0 9px;}
+  .row dd p:last-child{margin-bottom:0;}
+
+  .mvp li::marker{color:var(--blue);font-weight:700;}
+
+  .api{
+    display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;
+  }
+  .api code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:12.5px;background:var(--blue-soft);color:#0a4fcc;
+    padding:4px 9px;border-radius:6px;border:1px solid #d8e5ff;
+  }
+
+  /* ---------- sources ---------- */
+  .src{background:#fafafc;padding:18px 28px 20px;border-top:1px solid var(--line);}
+  .src-h{
+    font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3);
+    text-transform:uppercase;margin-bottom:12px;
+  }
+  .src ul{list-style:none;margin:0;padding:0;}
+  .src li{
+    margin-bottom:13px;padding-left:14px;border-left:2px solid var(--line);font-size:14px;
+  }
+  .src li:last-child{margin-bottom:0;}
+  .src a{color:var(--blue);text-decoration:none;font-weight:500;}
+  .src a:hover{text-decoration:underline;}
+  .src .who{color:var(--ink-3);font-size:13px;}
+  .src .quote{color:var(--ink-2);display:block;margin-top:3px;}
+
+  /* ---------- pick ---------- */
+  .pick{
+    background:#1a1a1f;color:#f0f0f4;border-radius:16px;padding:28px;margin-top:8px;
+  }
+  .pick h2{color:#8a8a9a;border-color:#333;margin-top:0;}
+  .pick p{font-size:15px;color:#c8c8d4;margin:0 0 14px;}
+  .pick p:last-child{margin-bottom:0;}
+  .pick strong{color:#fff;font-weight:600;}
+  .pick table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+  .pick th,.pick td{text-align:left;padding:10px 12px;border-bottom:1px solid #2e2e38;}
+  .pick th{color:#8a8a9a;font-weight:600;font-size:12.5px;letter-spacing:.04em;}
+  .pick td{color:#c8c8d4;}
+  .pick td:first-child{color:#fff;font-weight:500;}
+
+  footer{
+    margin-top:40px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--ink-3);
+  }
+  footer p{margin:0 0 6px;}
+
+  @media (max-width:680px){
+    .wrap{padding:36px 18px 64px;}
+    h1{font-size:27px;}
+    .row{grid-template-columns:1fr;gap:8px;padding:16px 20px;}
+    .card-top{padding:22px 20px 0;}
+    .src{padding:16px 20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">知乎黑客松 S3 · 赛道二 AI × 陪伴与交互</span>
+  <h1>一句话开头，几百种人生<br>把知乎的故事传统做成可以走进去的故事树</h1>
+  <p class="oneline">知乎上「以一句话为开头写一个故事」这类问题，天然就是<strong>一个前提 + N 种人生</strong>的结构：同一句开头，几百个答主写出几百个走向。这个方向要做的，是把这种<strong>平行人生</strong>从并列的回答列表，变成读者可以亲自走进去、每一步都要做选择的分支故事树。</p>
+  <div class="meta">
+    <span class="chip">提交截止 <b>12 月 7 日 10:00</b></span>
+    <span class="chip">初审重点 <b>AI 场景价值 40%</b></span>
+    <span class="chip">赛道单项奖 <b>最佳交互陪伴奖</b></span>
+    <span class="chip">网页类需 <b>公网 Demo + 知乎 OAuth</b></span>
+  </div>
+</header>
+
+<h2>检索得到的三个判断</h2>
+<div class="insights">
+  <div class="insight">
+    <p><span class="k">一、「一句话 → 多种人生」在知乎已经是成熟的内容范式，但形态是并列的。</span>答主「行云流水」在拆解这类题时说得很直接：同一句「夏天一结束，隔壁的男孩就要搬走了」，可以写暗恋、海盗与死亡、末世寻找意义、银行大盗金盆洗手、机器人觉醒。他的原话是「一句话可以写出无数个故事，每一个故事的存在都是合理且吸引人的，需要给故事存在无限可能的机会」。这些可能性目前散落在几百个互不相通的回答里，读者只能一条条读，不能在其中穿行。</p>
+  </div>
+  <div class="insight">
+    <p><span class="k">二、分支叙事真正的难点不是分支数量，而是选择是否有重量。</span>一位正在做互动文字故事的答主的总结值得抄在白板上：「互动小说最难的，真的不是『分支多』」，如果 A 和 B 只是通向两个不同房间，读者很快就会麻。另一位答主 Rango 则强调不必每章都强塞选项。这意味着评审看的不是树有多大，而是选择是否改变了人物状态和后续文本。</p>
+  </div>
+  <div class="insight">
+    <p><span class="k">三、陪伴类产品的粘性极高，但纯闲聊型陪伴有合规风险。</span>答主「潘达」引用的数据显示，角色扮演类 AI 应用日均时长 70–98 分钟，而通用助手 ChatGPT 仅 11.68 分钟，粘性是 5–8 倍。同时另一篇长文记录了 2026 年多家大厂拟人化情感陪伴功能集中下线的事件。结论很清楚：用<strong>叙事</strong>做陪伴的载体，比用<strong>虚拟恋人</strong>做载体更稳，也更契合知乎的内容基因。</p>
+  </div>
+</div>
+
+<h2>三个项目方向</h2>
+
+<!-- ============ 方向一 ============ -->
+<section class="card c1">
+  <div class="card-top">
+    <span class="num">方向 01</span>
+    <h3>故事树 · 把一个知乎开头长成一棵可走的树</h3>
+    <p class="tagline">最贴题、最容易讲清楚的主线方案</p>
+  </div>
+  <dl class="rows">
+    <div class="row">
+      <dt>为谁做</dt>
+      <dd>知乎上读「一句话开头写故事」「如何以某句为开头」这类问题的内容消费者，以及想参与但不敢动笔的轻度创作者。他们愿意为好故事停留，但只有「读」和「划走」两个动作。</dd>
+    </div>
+    <div class="row">
+      <dt>解决什么问题</dt>
+      <dd>
+        <p>同一个开头下的几百种人生，现在是<span class="hi">彼此隔离的并列回答</span>：读者读完一个答主的版本，想知道「如果主角当时转身离开会怎样」，只能退出去翻下一个回答，叙事连续性断掉。</p>
+        <p>读者的参与欲被压缩成点赞，没有通道进入故事内部。</p>
+      </dd>
+    </div>
+    <div class="row">
+      <dt>最小版本做什么</dt>
+      <dd>
+        <ul class="mvp">
+          <li>用 <code>search zhihu</code> 检索一句话开头类问题，让用户从真实知乎开头中选一句作为树根，页面展示该开头的来源链接与原答主。</li>
+          <li>每个节点给 <span class="hi">2 个选项</span>，选项不是「进门 / 离开」这种场景切换，而是绑定 2–3 个人物状态值（例如 信任 / 执念 / 体面），选项直接改写状态。</li>
+          <li>深度做 <span class="hi">3 层、共 8 个结局</span>即可，但要让第 3 层的文本明确引用第 1 层的状态差异，证明选择有重量。</li>
+          <li>走完一条路径后，生成一张「你的人生路径卡」，含路径摘要、状态条、可分享图，并在卡片底部挂上树根开头的知乎原文链接。</li>
+          <li>接知乎 OAuth 登录，保存用户走过的路径；人气奖参考站内点赞与使用数据，登录人数是评定依据之一。</li>
+        </ul>
+        <div class="api">
+          <code>search zhihu</code><code>OAuth 登录</code><code>answer（节点续写）</code>
+        </div>
+      </dd>
+    </div>
+  </dl>
+  <div class="src">
+    <div class="src-h">来源</div>
+    <ul>
+      <li>
+        <a href="https://www.zhihu.com/question/656640721/answer/3505695707" target="_blank" rel="noopener">挑战如何用一句话写出九个故事</a>
+        <span class="who">— 行云流水</span>
+        <span class="quote">「一句话可以写出无数个故事，每一个故事的存在都是合理且吸引人的，需要给故事存在无限可能的机会。」同一句开头可写爱情、海盗与死亡、末世、机器人觉醒。</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/2048058704260550993/answer/2048185530094039874" target="_blank" rel="noopener">能不能用一句话写一个故事</a>
+        <span class="who">— 知画的慢生活</span>
+        <span class="quote">「一句话的故事，从来都不只是短短一行文字，它背后藏着漫长的岁月、细碎的遗憾，还有一段完整的人生。」典型的单句展开为完整人生的样本。</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/648950325/answer/77111552786" target="_blank" rel="noopener">以一句话为开头写一个故事</a>
+        <span class="who">— 贝宛</span>
+        <span class="quote">同题下的长篇叙事回答，可作为树根开头的真实语料来源。</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 方向二 ============ -->
+<section class="card c2">
+  <div class="card-top">
+    <span class="num">方向 02</span>
+    <h3>平行人生 · 走一遍你没选的那条路</h3>
+    <p class="tagline">陪伴价值最强，最契合「最佳交互陪伴奖」</p>
+  </div>
+  <dl class="rows">
+    <div class="row">
+      <dt>为谁做</dt>
+      <dd>卡在真实人生岔路口的人，以及反复回想「如果当初选了另一条路」的人。知乎上「马上毕业了，考研重要还是找工作重要」单题下高赞回答聚集，「如果当初我选了另一条路」这类长文有 65 赞级别的反事实思维讨论，是持续存在的真实情绪需求。</dd>
+    </div>
+    <div class="row">
+      <dt>解决什么问题</dt>
+      <dd>
+        <p>面对岔路口，用户现在拿到的是<span class="hi">别人的结论</span>：「要不要读研取决于你的目标岗位」。结论是对的，但不解决情绪，因为用户无法体验那条路的质感。</p>
+        <p>对已经做过选择的人，后悔情绪来自无法检验的假设。心理学内容把它叫做反事实思维，而反事实思维最缺的恰好是<span class="hi">一个可以把假设走完的地方</span>。</p>
+      </dd>
+    </div>
+    <div class="row">
+      <dt>最小版本做什么</dt>
+      <dd>
+        <ul class="mvp">
+          <li>用户输入一个真实岔路口（一句话即可，例如「2026 年毕业，考研还是直接工作」）。</li>
+          <li>用 <code>search zhihu</code> 拉取该议题下的真实回答作为<span class="hi">世界设定素材</span>，把答主写过的具体代价与收获（学费、名额、机会成本、情绪消耗）注入分支节点，而不是让模型凭空编。节点页侧栏常驻显示本段依据的 2–3 条知乎来源链接。</li>
+          <li>并行生成 <span class="hi">两条路径</span>，让用户各走 4 步，每步看到的不是评价而是具体场景。</li>
+          <li>结尾不下判断，只给一份对照：两条路上你分别失去了什么、得到了什么。明确告知这是基于社区经验的叙事推演，不是预测，也不构成人生建议。</li>
+          <li>把「你没选的那条路」做成可分享长图，这是天然的站内传播物。</li>
+        </ul>
+        <div class="api">
+          <code>search zhihu</code><code>search global（政策/学费核实）</code><code>answer</code>
+        </div>
+      </dd>
+    </div>
+  </dl>
+  <div class="src">
+    <div class="src-h">来源</div>
+    <ul>
+      <li>
+        <a href="https://zhuanlan.zhihu.com/p/2019052959783207320" target="_blank" rel="noopener">如果当初我选了另一条路 —— 这种想法为什么让人痛苦</a>
+        <span class="who">— 墨苍离 · 65 赞</span>
+        <span class="quote">记录一位毕业时选择工作的来访者：六年里换了三份工作、升职、买房，但「如果当时去读研」的念头始终没有消失，并不断变换形态。</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/2098518930415473125/answer/2099952513378271898" target="_blank" rel="noopener">马上毕业了，考研重要还是找工作重要</a>
+        <span class="who">— Arci · 296 赞</span>
+        <span class="quote">指出「走不通再换」的心态让人在选择当下就放弃了负责，遇到挫折立刻自我说服「这条路不对」。可直接作为分支中的心态变量。</span>
+      </li>
+      <li>
+        <a href="https://zhuanlan.zhihu.com/p/1973821746445579069" target="_blank" rel="noopener">如何破除后悔心理的折磨</a>
+        <span class="who">— 一束阳光心理咨询</span>
+        <span class="quote">把「如果当年选了另一条路」明确归为心理学上的反事实思维，即对不真实的条件与可能性进行加工。</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/1957529787158487242/answer/2084034167256389045" target="_blank" rel="noopener">我们该如何与这种「后悔」的情绪共处</a>
+        <span class="who">— Non material</span>
+        <span class="quote">用大路 / 小路的概率模型说明：选了 70% 更快的方案却堵车，不代表当初决策错误。可做结局页的解释框架。</span>
+      </li>
+      <li>
+        <a href="https://zhuanlan.zhihu.com/p/2112353306722973212" target="_blank" rel="noopener">普通人该不该读研 · 就业 or 读书哪个打法更有性价比</a>
+        <span class="who">— 小五只会一点点</span>
+        <span class="quote">给出具体成本数字（学硕学费上限、专硕自主定价、多数大城市高校专硕不提供校内住宿），适合做分支里的真实代价细节。</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 方向三 ============ -->
+<section class="card c3">
+  <div class="card-top">
+    <span class="num">方向 03</span>
+    <h3>共写树 · 给答主的分支写作与读者接枝工具</h3>
+    <p class="tagline">创作者侧切入，与知乎生态结合最深</p>
+  </div>
+  <dl class="rows">
+    <div class="row">
+      <dt>为谁做</dt>
+      <dd>在知乎写故事的答主，以及想参与但只会写片段的读者。前者的痛点是分支一多就崩，后者的痛点是没有合适的入口把自己的版本接进别人的故事。</dd>
+    </div>
+    <div class="row">
+      <dt>解决什么问题</dt>
+      <dd>
+        <p>答主们反复讲同一个问题：AI 续写会在长度上崩掉。有答主说放任 AI 自己续写「就非常无趣」，一定需要预先给出提纲和主要情节点；另一篇工作流长文直指写到万字就人物走样、伏笔失踪，<span class="hi">问题不在模型窗口，而在缺乏结构化规则</span>。</p>
+        <p>分支写作把这个问题放大数倍：一棵树里人物状态要在几十个节点间保持一致，纯靠手写极难维护。</p>
+      </dd>
+    </div>
+    <div class="row">
+      <dt>最小版本做什么</dt>
+      <dd>
+        <ul class="mvp">
+          <li>做一个<span class="hi">结构先行</span>的编辑器：作者先定人物状态字段和 3–5 个关键情节点，AI 只在作者给定的骨架内填节点文本，不自行发明走向。</li>
+          <li>内置<span class="hi">一致性检查</span>：节点保存时校验状态值是否与父节点冲突、是否出现已死亡角色、伏笔是否未回收，直接命中答主说的「人物走样、伏笔失踪」。</li>
+          <li>开放<span class="hi">接枝</span>：读者可在任意节点提交自己的分支，作者审核后并入主树，署名与原回答链接一并保留。这就是「几百种人生」的协作化。</li>
+          <li>用 <code>me contents</code> 读取当前登录答主自己的创作列表，一键把已发布的故事回答导入为树根，无需重新粘贴。</li>
+          <li>导出整棵树为可公开访问的阅读页，作者可直接贴回知乎回答里。</li>
+        </ul>
+        <div class="api">
+          <code>me contents</code><code>OAuth 登录</code><code>search zhihu</code><code>answer</code>
+        </div>
+      </dd>
+    </div>
+  </dl>
+  <div class="src">
+    <div class="src-h">来源</div>
+    <ul>
+      <li>
+        <a href="https://www.zhihu.com/question/2032080228374288233/answer/2042632345723868770" target="_blank" rel="noopener">怎样写出好看的多剧情分支多结局走向的互动小说</a>
+        <span class="who">— 知乎用户 PRVsZ8</span>
+        <span class="quote">「互动小说最难的，真的不是『分支多』。」若 A、B 只是通向两个不同房间，读者很快就会麻。最该抄进设计文档的一句。</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/2032080228374288233/answer/2032080993272730376" target="_blank" rel="noopener">怎样写出好看的多剧情分支多结局走向的互动小说</a>
+        <span class="who">— Rango · 2 赞</span>
+        <span class="quote">指出行业中并无「每章结尾必须有多个选项」的硬性要求，摒弃僵硬规则才能自由创作。支持按需分支而非机械分支。</span>
+      </li>
+      <li>
+        <a href="https://zhuanlan.zhihu.com/p/2057967307490587994" target="_blank" rel="noopener">AI 写小说不再崩：一套让 Agent 稳定输出百万字的工作流</a>
+        <span class="who">— 路过银河 · 12 赞</span>
+        <span class="quote">「AI 能写，但写到万字就容易人物走样、伏笔失踪。问题不在模型窗口，而在缺乏结构化规则。」</span>
+      </li>
+      <li>
+        <a href="https://www.zhihu.com/question/2023912561720980610/answer/2045137154712588639" target="_blank" rel="noopener">你认为目前 AI 写作最难被攻克的瓶颈是什么</a>
+        <span class="who">— flowingAmber</span>
+        <span class="quote">「剧情的设计如果放任 ai 自己续写或者设计，就非常无趣。一定需要预先给出提纲，提示主要情节点才行。」</span>
+      </li>
+      <li>
+        <a href="https://zhuanlan.zhihu.com/p/2060382471557009541" target="_blank" rel="noopener">从小说到互动游戏：6 步完成多分支改编</a>
+        <span class="who">— 知知知知鸟</span>
+        <span class="quote">记录把线性故事改编为含分支与多结局互动叙事的完整流程，可作为导入与改编功能的参考路径。</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 取舍 ============ -->
+<section class="pick">
+  <h2>如果只能做一个</h2>
+  <p>按赛道二的评分结构（AI 场景价值 40%、创新度 25%、完成度 25%），<strong>方向 02 平行人生</strong>的性价比最高：情绪需求是真的、知乎语料是现成的、两条路径 × 4 步的体量在提交窗口内能做扎实，而且分享物天然带站内传播力，对最佳社区人气奖也有利。</p>
+  <p><strong>方向 01</strong> 最贴「一句话开头，几百种人生」的原始母题，演示时一句话就能讲明白，适合在决赛 5 分钟 Demo 里做现场体验。<strong>方向 03</strong> 立意最深但工具型产品在 48 小时窗口内容易做不完，更适合作为 01 或 02 跑通后的延伸模块。</p>
+  <table>
+    <thead>
+      <tr><th>方向</th><th>AI 场景价值</th><th>创新度</th><th>窗口内完成度</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>01 故事树</td><td>高 · 母题最贴</td><td>中高</td><td>高</td></tr>
+      <tr><td>02 平行人生</td><td>高 · 真实情绪需求</td><td>高</td><td>高</td></tr>
+      <tr><td>03 共写树</td><td>中高 · 偏创作者侧</td><td>高</td><td>中偏低</td></tr>
+    </tbody>
+  </table>
+  <p>三个方向共用同一套底层：<strong>状态化的分支引擎 + 知乎语料作为世界设定来源</strong>。先把引擎跑通，再决定把它包成读者产品还是作者工具，这样即使中途换方向也不浪费。</p>
+</section>
+
+<footer>
+  <p>检索通过知乎开放平台 CLI（<code>search zhihu</code>）完成，赛制信息来自 skill 内置的 S3 黑客松参考文档，赛程与规则以官方开发者手册及后续通知为准。</p>
+  <p>上方所有引述均保留原文链接，可点击回到知乎原回答核对。文中社区经验仅为叙事素材，不构成升学、就业或心理方面的专业建议。</p>
+</footer>
+
+</div>
+</body>
+</html>

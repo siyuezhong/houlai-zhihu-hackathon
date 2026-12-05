@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《后来》产品说明计划书 · 知乎黑客松 S3 赛道二</title>
+<style>
+:root{
+  --ink:#16161c;
+  --ink2:#454550;
+  --ink3:#7d7d8c;
+  --rule:#e4e4ec;
+  --rule2:#f0f0f5;
+  --bg:#ffffff;
+  --paper:#fafafb;
+  --blue:#0066ff;
+  --blue-soft:#eef4ff;
+  --blue-line:#d6e4ff;
+  --red:#c04a33;
+  --red-soft:#fdf2ef;
+  --green:#1a7f5a;
+  --green-soft:#eef8f3;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);line-height:1.8;-webkit-font-smoothing:antialiased;
+}
+.doc{max-width:780px;margin:0 auto;background:var(--bg);padding:0 0 80px;}
+
+/* ---------- 封面 ---------- */
+.cover{
+  background:linear-gradient(165deg,#0d0f14 0%,#171a24 55%,#1e1520 100%);
+  color:#e8e6f0;padding:64px 48px 56px;position:relative;overflow:hidden;
+}
+.cover::before{
+  content:'';position:absolute;top:-80px;right:-60px;
+  width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(74,127,255,.18),transparent 68%);
+}
+.cover .track{
+  display:inline-block;font-size:11px;letter-spacing:.14em;
+  color:#8fb4ff;border:1px solid rgba(143,180,255,.35);
+  border-radius:100px;padding:5px 13px;margin-bottom:26px;
+}
+.cover h1{
+  font-family:var(--serif);font-size:52px;font-weight:700;
+  letter-spacing:.04em;margin:0 0 6px;line-height:1.1;
+}
+.cover h1 em{font-style:normal;color:#e05a3a;}
+.cover .sub{
+  font-family:var(--serif);font-size:17px;color:#a9a5ba;
+  line-height:1.85;margin:16px 0 0;max-width:30em;
+}
+.cover .meta{
+  margin-top:36px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;flex-wrap:wrap;gap:26px 40px;
+  font-size:12.5px;color:#8d899e;
+}
+.cover .meta b{display:block;color:#e8e6f0;font-size:13.5px;margin-top:3px;font-weight:600;}
+
+/* ---------- 正文 ---------- */
+.body{padding:0 48px;}
+h2{
+  font-family:var(--sans);font-size:13px;letter-spacing:.16em;
+  color:var(--ink3);font-weight:700;text-transform:uppercase;
+  margin:56px 0 4px;padding-bottom:11px;border-bottom:2px solid var(--ink);
+}
+h2 .n{color:var(--blue);margin-right:9px;}
+h2 + .lede{
+  font-family:var(--serif);font-size:18px;line-height:1.75;
+  color:var(--ink);margin:22px 0 20px;
+}
+h3{
+  font-size:15.5px;font-weight:700;margin:32px 0 10px;
+  color:var(--ink);letter-spacing:-.005em;
+}
+h3 .n{color:var(--ink3);margin-right:7px;font-variant-numeric:tabular-nums;}
+p{font-size:15px;color:var(--ink2);margin:0 0 15px;line-height:1.85;}
+p.big{font-size:16px;color:var(--ink);}
+strong{color:var(--ink);font-weight:600;}
+em.hl{font-style:normal;color:var(--ink);font-weight:600;border-bottom:2px solid #ffd666;padding-bottom:1px;}
+ul,ol{margin:0 0 16px;padding-left:20px;font-size:15px;color:var(--ink2);}
+li{margin-bottom:9px;line-height:1.8;}
+li:last-child{margin-bottom:0;}
+
+/* ---------- 表格 ---------- */
+table{
+  width:100%;border-collapse:collapse;margin:16px 0 22px;font-size:13.5px;
+}
+th{
+  text-align:left;font-size:11.5px;font-weight:700;color:var(--ink3);
+  letter-spacing:.05em;padding:9px 11px;background:var(--paper);
+  border-bottom:1.5px solid var(--ink);vertical-align:bottom;
+}
+td{padding:11px 11px;border-bottom:1px solid var(--rule2);color:var(--ink2);vertical-align:top;line-height:1.75;}
+tr:last-child td{border-bottom:none;}
+td b{color:var(--ink);}
+td code,th code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--blue-soft);color:#0a4fcc;padding:1.5px 5px;border-radius:3px;}
+
+/* ---------- 引用块 ---------- */
+.quote{
+  border-left:3px solid var(--blue);background:var(--blue-soft);
+  padding:16px 20px;margin:18px 0;border-radius:0 6px 6px 0;
+}
+.quote p{margin:0;font-family:var(--serif);font-size:15.5px;color:#1a3a6b;line-height:1.85;}
+.quote .src{
+  display:block;margin-top:9px;font-family:var(--sans);font-size:11.5px;color:#5b7ba8;
+}
+.quote.small p{font-size:14.5px;}
+
+.note{
+  border-radius:6px;padding:15px 18px;margin:18px 0;
+  background:var(--green-soft);border-left:3px solid var(--green);
+}
+.note .h{font-size:12px;font-weight:700;color:#0f5c3f;letter-spacing:.06em;margin-bottom:6px;}
+.note p{margin:0;font-size:14px;color:#14503a;line-height:1.8;}
+
+.warn{
+  border-radius:6px;padding:15px 18px;margin:18px 0;
+  background:var(--red-soft);border-left:3px solid var(--red);
+}
+.warn .h{font-size:12px;font-weight:700;color:#8f2f1e;letter-spacing:.06em;margin-bottom:6px;}
+.warn p{margin:0;font-size:14px;color:#7a2b1c;line-height:1.8;}
+
+/* ---------- 数字卡 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);margin:22px 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.stat{background:#fff;padding:18px 14px;text-align:center;}
+.stat .n{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--ink);line-height:1;}
+.stat .l{font-size:11px;color:var(--ink3);margin-top:7px;letter-spacing:.04em;line-height:1.5;}
+
+/* ---------- 图片 ---------- */
+figure{margin:22px 0;}
+figure img{width:100%;display:block;border-radius:6px;border:1px solid var(--rule);}
+figcaption{
+  font-size:11.5px;color:var(--ink3);margin-top:9px;line-height:1.7;text-align:center;
+}
+figure.dark img{background:#111;border-color:#222;}
+
+/* ---------- 流程 ---------- */
+.flow{margin:20px 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;}
+.flow .row{display:grid;grid-template-columns:64px 1fr 88px;gap:0;border-bottom:1px solid var(--rule);}
+.flow .row:last-child{border-bottom:none;}
+.flow .c{padding:13px 12px;font-size:13.5px;color:var(--ink2);line-height:1.7;}
+.flow .c.s{background:var(--paper);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--ink3);display:flex;align-items:center;justify-content:center;}
+.flow .c.t{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;}
+
+/* ---------- 页脚 ---------- */
+.foot{
+  margin:56px 48px 0;padding-top:22px;border-top:1px solid var(--rule);
+  font-size:11.5px;color:var(--ink3);line-height:1.9;
+}
+.foot p{margin:0 0 5px;font-size:11.5px;color:var(--ink3);}
+
+@media(max-width:700px){
+  .cover{padding:44px 24px 40px;}
+  .cover h1{font-size:38px;}
+  .cover .sub{font-size:15px;}
+  .body{padding:0 24px;}
+  .foot{margin:44px 24px 0;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  h2{font-size:12px;margin-top:42px;}
+  h2 + .lede{font-size:16.5px;}
+  .flow .row{grid-template-columns:52px 1fr; }
+  .flow .c.t{display:none;}
+  table{font-size:12.5px;}
+  th,td{padding:8px 7px;}
+}
+@media print{
+  body{background:#fff;}
+  .doc{max-width:none;}
+  h2{page-break-after:avoid;}
+  table,figure,.note,.warn,.quote{page-break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================= 封面 ================= -->
+<div class="cover">
+  <span class="track">知乎黑客松 S3 · 赛道二 · AI × 陪伴与交互</span>
+  <h1>后来<em>。</em></h1>
+  <p class="sub">那些没写完的知乎故事，<br>刘看山陪你走完。</p>
+  <div class="meta">
+    <div>作品形态<b>单页 Web · 手机竖屏 · 零配置</b></div>
+    <div>核心机制<b>三层分支 · 24 个结局</b></div>
+    <div>使用能力<b>知乎搜索 · 直答 · 问题发现</b></div>
+    <div>IP 授权<b>刘看山官方素材包</b></div>
+  </div>
+</div>
+
+<div class="body">
+
+<!-- ================= 一 ================= -->
+<h2><span class="n">01</span>创作思路与真实痛点</h2>
+
+<p class="lede">知乎有「以一句话为开头写故事」的接龙传统——一个开头下面几百位答主写出完全不同的人生。但读者侧的体验是断裂的：<strong>只能一条条读别人的答案，而且常常读到一半，故事就断了。</strong></p>
+
+<h3><span class="n">1.1</span>痛点不是我编的，是我自己的</h3>
+<p>我是知乎短篇的重度读者。几乎每周都会遇到同一件事：一个开头钩得人停不下来，读到最要紧的地方——<em class="hl">没有了</em>。作者不更新了，或者本来就是一个片段式的回答。</p>
+<p>这种难受在知乎上有大量同感者：</p>
+
+<div class="quote">
+  <p>「没写完结尾的小说，就像一趟没有终点的旅程——读者跟着你走了大半路，情绪、期待、人物弧光全都悬在半空，最后只能自己脑补或遗憾收场。那种『差一口气』的感觉，比烂尾还让人难受。」</p>
+  <span class="src">—— 知乎答主 鬼鬼，《没写过结尾，就相当于没写过小说》</span>
+</div>
+
+<div class="quote small">
+  <p>「真正难受的，是断供。」<br>「好不容易发现个宝藏作者，真情实感地追了一段时间，发现作者无预兆地停更了……一下子就理解了那些追未填完坑作者失联的读者痛苦了。」</p>
+  <span class="src">—— 知乎答主 休来休去 / 季夏</span>
+</div>
+
+<p>还有人对这种怨念深到写了一篇小说，主角穿越进作者没写完的世界里——那个世界的空气里「混杂着未被完善的空白」。</p>
+
+<h3><span class="n">1.2</span>为什么现在能做</h3>
+<p>过去这件事无解：你只能等作者。生成式 AI 第一次让「<strong>读者参与故事生长</strong>」变得可行——每个分支可以实时续写，不需要作者预先写完所有路径。</p>
+<p>但我们的判断是：<em class="hl">不做「AI 帮你写小说」，做「AI 陪你把一个断掉的故事走完」</em>。前者是工具，后者是陪伴。赛道二要的是后者。</p>
+
+<h3><span class="n">1.3</span>核心创意：不从「开头」开始，从「断点」开始</h3>
+<p>这是整个作品最核心的一个决定。</p>
+<p>常规做法是「选一个开头走进去」。但开头谁都能写，<strong>接住一个断掉的故事</strong>才是没人做的事——而且断点处的情绪浓度最高，读者在那里是最不甘心的。</p>
+<p>所以我们把产品结构设成：<em class="hl">断章 → 后来呢？ → 分支 → 结局 → 社区对照</em>。读者不是在看一个新故事，是在替作者回答那个所有人都在问的问题：后来呢？</p>
+
+<!-- ================= 二 ================= -->
+<h2><span class="n">02</span>目标用户</h2>
+
+<table>
+  <thead>
+    <tr><th style="width:110px;">用户</th><th style="width:200px;">画像</th><th>核心诉求</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>主用户</b></td>
+      <td>知乎短篇/盐言故事重度读者，通勤、睡前碎片阅读，手机竖屏</td>
+      <td>「想读故事，但不想被算法喂到哪算哪」；更具体的是——<b>想知道那个断掉的故事后来怎么样了</b></td>
+    </tr>
+    <tr>
+      <td><b>次用户</b></td>
+      <td>互动叙事、文字 AVG 轻玩家</td>
+      <td>想要「我的选择有意义」的体验，而不是点开两个换汤不换药的按钮</td>
+    </tr>
+    <tr>
+      <td><b>评委用户</b></td>
+      <td>赛事评审，首次打开，90 秒内需看到核心价值</td>
+      <td>零配置、手机可用、一眼看懂差异化</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3><span class="n">2.1</span>核心用户故事</h3>
+<ol>
+  <li>作为读者，我想选一个「钩住我」的断章，这样 30 秒内进入故事。</li>
+  <li>作为读者，我想在关键节点自己做选择，这样故事走向由我决定。</li>
+  <li>作为读者，我想随时回头换分支，这样探索不会有「选错」的挫败感。</li>
+  <li>作为读者，我想知道每条路通向什么情绪（反转 / 遗憾 / 爽 / 释然 / 惊悚），这样我会想再走一条。</li>
+  <li>作为读者，我想知道自己选的这条，知乎上别人是怎么写的。</li>
+  <li>作为评委，我不配置任何东西就能体验完整流程。</li>
+</ol>
+
+<!-- ================= 三 ================= -->
+<h2><span class="n">03</span>核心体验与使用步骤</h2>
+
+<h3><span class="n">3.1</span>四个界面，一条主线</h3>
+
+<div class="flow">
+  <div class="row">
+    <div class="c s">S1</div>
+    <div class="c"><b>断章选择</b> · 三张卡，每张只显示断掉的那一句 + 情绪标签，底部标注知乎问题来源</div>
+    <div class="c t">0–10s</div>
+  </div>
+  <div class="row">
+    <div class="c s">S2</div>
+    <div class="c"><b>阅读与选择</b> · 正文逐字打出，两个「后来发生的事」，顶部面包屑显示已走路径</div>
+    <div class="c t">10–70s</div>
+  </div>
+  <div class="row">
+    <div class="c s">S3</div>
+    <div class="c"><b>结局页</b> · 情绪标签 → 刘看山说 → 路径回放 → 写法说明 → 社区对照 → 八宫格</div>
+    <div class="c t">70–90s</div>
+  </div>
+  <div class="row">
+    <div class="c s">S4</div>
+    <div class="c"><b>分享卡</b> · 竖版深色卡片，含断章引文、你的结局、路径、刘看山标识</div>
+    <div class="c t">可选</div>
+  </div>
+</div>
+
+<h3><span class="n">3.2</span>90 秒演示路径</h3>
+<ol>
+  <li><b>0–10s</b>　看到三张断章卡，凭直觉点一张。第一张卡首屏内完整可见，不轮播、不折叠。</li>
+  <li><b>10–70s</b>　三次阅读、三次选择。每次正文以打字机效果逐字出现，选项 A/B 间隔 400ms 入场——读者能感觉到「故事还在走」，而不是翻页。</li>
+  <li><b>70–85s</b>　到达结局。先给情绪标签（遗憾 / 反转 / 爽感 / 释然 / 惊悚），再给路径回放，最后给「这是第几种写法」。</li>
+  <li><b>85–90s</b>　看到「知乎上的人怎么写的」，或点八宫格里未解锁的格子再走一条。</li>
+</ol>
+
+<h3><span class="n">3.3</span>四条体验原则（做取舍时以此裁决）</h3>
+<table>
+  <thead><tr><th style="width:120px;">原则</th><th>落地方式</th></tr></thead>
+  <tbody>
+    <tr><td><b>钩子密度 &gt; 文笔</b></td><td>每段 120–180 字、一屏放下；结尾必须留一个未解的疑问或反常事实。宁可糙，不可平。</td></tr>
+    <tr><td><b>路径所有权</b></td><td>选项是一句「后来发生的事」，不是「推门 / 转身」式场景切换。选择真实改变走向，且路径以面包屑可见。</td></tr>
+    <tr><td><b>回溯零成本</b></td><td>点面包屑任意节点立即回退，<b>不弹确认、不提示「将丢失进度」</b>。</td></tr>
+    <tr><td><b>开箱即玩</b></td><td>零登录、零配置、全静态。评委打开就能走完，不需要测试账号。</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <div class="h">关于「陪伴」的具体做法</div>
+  <p>赛道二要的是陪伴感，但我们的判断是：<b>不做虚拟恋人式的闲聊陪伴，做叙事陪伴</b>。理由是角色扮演类 AI 应用虽然日均时长高达 70–98 分钟，但同期也出现了多家大厂拟人化陪伴功能集中下线的合规事件。用<b>故事</b>承载陪伴，比用<b>拟人</b>承载更稳，也更贴知乎的内容基因。</p>
+</div>
+
+<!-- ================= 四 ================= -->
+<h2><span class="n">04</span>技术实现方案</h2>
+
+<h3><span class="n">4.1</span>整体架构</h3>
+<p>刻意选了最轻的架构：<strong>单页 HTML + 静态故事树 + 可选后端代理</strong>。没有框架、没有构建工具、没有数据库。</p>
+
+<table>
+  <thead><tr><th style="width:130px;">层</th><th>实现</th><th style="width:100px;">依赖</th></tr></thead>
+  <tbody>
+    <tr><td><b>界面层</b></td><td>原生 HTML/CSS/JS，手机竖屏优先，深色沉浸主题</td><td>无</td></tr>
+    <tr><td><b>故事树</b></td><td>静态 JSON：<code>root → L1(2) → L2(4) → 结局(8)</code>，共 15 节点 / 8 结局</td><td>无</td></tr>
+    <tr><td><b>状态管理</b></td><td>路径栈 <code>S.path</code>，回溯时整体回滚，不做增量撤销</td><td>无</td></tr>
+    <tr><td><b>结局判定</b></td><td>确定性映射：选择序列 → 唯一结局 ID，可写成 8 条断言</td><td>无</td></tr>
+    <tr><td><b>续写</b></td><td>Node 内置模块写的 90 行代理，转发知乎直答 SSE</td><td>Node</td></tr>
+    <tr><td><b>IP 素材</b></td><td>刘看山官方 GIF，6 个动作按情绪映射</td><td>无</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="n">4.2</span>一个关键取舍：结局为什么用查表，不用状态阈值</h3>
+<p>更「高级」的做法是设三条状态轴（信任 / 执念 / 体面），按阈值动态判定结局。我们放弃了这个方案。</p>
+<p>原因很实际：状态阈值会让验收不可测。同样的三次选择，可能因为浮点误差或文案微调走到不同结局，「连续 3 次演示脚本无报错」这条就无法复现。</p>
+<p>在评审权重（AI 场景价值 40% + 创新度 25% + 完成度 25%）下，<em class="hl">可复现性优先于机制精巧</em>。状态轴承担的是体验层的「我的选择有重量」，不承担判定层的「我的选择改变结果」。</p>
+
+<h3><span class="n">4.3</span>刘看山 IP 的使用方式</h3>
+<p>素材包里给了 6 个动画 + 3 张三视图。我们没有把 GIF 当装饰贴上去，而是建立了<strong>情绪 → 动作</strong>的映射：</p>
+
+<table>
+  <thead><tr><th style="width:90px;">情绪</th><th style="width:100px;">动作</th><th>为什么是这个动作</th></tr></thead>
+  <tbody>
+    <tr><td>遗憾</td><td>瞌睡</td><td>头低下去，像不忍看</td></tr>
+    <tr><td>惊悚</td><td>待机</td><td>静止警觉</td></tr>
+    <tr><td>反转</td><td>打招呼</td><td>意外感</td></tr>
+    <tr><td>爽感</td><td>运球</td><td>振奋</td></tr>
+    <tr><td>释然</td><td>晃悠</td><td>放松</td></tr>
+    <tr><td>阅读中</td><td>电脑</td><td>看山在陪你写</td></tr>
+  </tbody>
+</table>
+
+<p>读者走到「遗憾」结局，右下角那只狐狸会低头打瞌睡。这个细节评委一眼能看到，也正好是赛道二说的「陪伴」。</p>
+
+<p>素材做了体积优化：原 6 个 GIF 共 5.6 MB，经尺寸 320→150px、帧率 20→12fps、调色板与透明像素清理后降到 720 KB，<strong>减少 87%</strong>。</p>
+
+<figure>
+  <img src="assets/kanshan/design-1.jpg" alt="刘看山三视图：正面、侧面、背面">
+  <figcaption>刘看山三视图（正面 / 侧面 / 背面）· 来自黑客松官方素材包<br>用于确定角色比例与姿态设计，不进入 Demo 运行时</figcaption>
+</figure>
+
+<div class="note">
+  <div class="h">素材合规说明</div>
+  <p>按赛事规则，刘看山形象仅可在比赛期间使用，赛后不得商用。本作品使用的全部素材来自官方素材包，未做二次创作变形，仅在页面内以原始比例缩放展示。</p>
+</div>
+<!-- ================= 五 ================= -->
+<h2><span class="n">05</span>所用知乎开放能力</h2>
+
+<p class="lede">我们只用了三条能力，但每条都用在无法替代的位置上。</p>
+
+<table>
+  <thead>
+    <tr><th style="width:130px;">能力</th><th style="width:80px;">使用阶段</th><th>在作品中的作用</th><th style="width:78px;">日额度</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>知乎搜索</b><br><code>search zhihu</code></td>
+      <td>构建期</td>
+      <td>检索「以……为开头」「一句话写故事」类问题，为三个断章提供真实语料与原文链接；也是「社区对照」模块的数据来源</td>
+      <td>5000</td>
+    </tr>
+    <tr>
+      <td><b>知乎直答</b><br><code>answer</code></td>
+      <td>运行期</td>
+      <td>「让这棵树再长一枝」时实时流式续写新结局。这是作品里唯一让评委直接看到「AI 在场」的入口</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td><b>问题发现</b><br><code>question answers</code></td>
+      <td>构建期</td>
+      <td>读取问题下的回答摘要，用于筛选调性合适的断章候选，以及生成社区对照条目</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td><b>OAuth 登录</b></td>
+      <td>可选</td>
+      <td>仅在结局页底部提供「用知乎账号存下这条路径」，不阻断主流程，失败静默隐藏</td>
+      <td>—</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3><span class="n">5.1</span>额度约束下的工程决策</h3>
+<p>直答只有 <strong>100 次/天</strong>。三个断章 × 15 节点 = 45 次生成，加上质量闸门重试余量约 54 次，已占掉当天一半以上。如果每次点击都实时生成，演示当天撑不过半小时。</p>
+<p>所以采用<strong>构建期预生成 + 演示期零额度依赖</strong>：</p>
+
+<table>
+  <thead><tr><th style="width:110px;">阶段</th><th style="width:120px;">策略</th><th style="width:110px;">额度消耗</th></tr></thead>
+  <tbody>
+    <tr><td><b>构建期</b></td><td>离线脚本逐节点生成，产出静态 <code>tree.json</code> 随前端打包</td><td>约 45–54 次<br>（分两天跑）</td></tr>
+    <tr><td><b>演示期</b></td><td>浏览、回溯、重走全部<b>不发请求</b></td><td>0 次</td></tr>
+    <tr><td><b>演示期可选</b></td><td>「再长一枝」按需调用，日熔断 25 次</td><td>每次 1 次</td></tr>
+  </tbody>
+</table>
+
+<p>对外表达保持一致：用户看到的仍然是「这棵树是为你长出来的」。只是把生成时机从点击时前移到构建时——<em class="hl">这不是妥协，是让演示不会因为额度耗尽变成空白页</em>。</p>
+
+<h3><span class="n">5.2</span>密钥安全</h3>
+<p>Access Secret 只在后端代理中使用，<strong>不出现在前端代码、静态产物、日志、截图或演示视频中</strong>。代理是 90 行 Node 内置模块代码，没有任何第三方依赖：</p>
+<ul>
+  <li>前端只调 <code>/api/grow</code>，拿不到密钥</li>
+  <li>代理层做日熔断，避免评委反复点击打爆额度</li>
+  <li>上游 429 或超时，前端显示「生成失败，已保留原结局」，不白屏</li>
+</ul>
+
+<!-- ================= 六 ================= -->
+<h2><span class="n">06</span>与知乎社区生态的契合度</h2>
+
+<h3><span class="n">6.1</span>这是知乎的原生传统，不是我们发明的</h3>
+<p>「以一句话为开头写故事」是知乎独有的内容形式——<strong>一个开头是一个问题，几百位答主用回答写出不同的人生走向</strong>。「一个问题，多种回答」正是知乎的社区基因。</p>
+<p>我们的产品结构直接对应了这个基因：</p>
+
+<div class="quote">
+  <p><b>开头是问题，分支是回答，结局是你自己的选择。</b></p>
+</div>
+
+<p>这句话不只是 slogan，它是信息架构：断章对应问题，分支对应回答，结局对应读者自己的落点。</p>
+
+<h3><span class="n">6.2</span>四层社区连接</h3>
+<table>
+  <thead><tr><th style="width:150px;">连接层</th><th>具体做法</th></tr></thead>
+  <tbody>
+    <tr><td><b>内容层</b></td><td>三个断章都标注「灵感来自知乎问题：XXX」并回链原问题，读者可跳回知乎读完整讨论</td></tr>
+    <tr><td><b>创作者层</b></td><td>结局页「知乎上的人怎么写的」展示真实答主的回答摘要 + 作者名 + 原文链接，<b>答主以真实身份出现在产品里</b></td></tr>
+    <tr><td><b>语汇层</b></td><td>刘看山说的话使用社区语汇：「知乎上写过这种结局的人，给它起了一个名字……」</td></tr>
+    <tr><td><b>IP 层</b></td><td>刘看山承担「社区见证者」角色，不是装饰贴图</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="n">6.3</span>社区对照：把「我在读」变成「我们在写」</h3>
+<p>这是整个作品里最贴近社区的一处设计。读者走完一条路，结局页会出现：</p>
+
+<div class="quote small">
+  <p><b>知乎上的人怎么写的</b><br>
+  同样是「克制型」这种收尾，知乎上有人这样写过——<br><br>
+  「她也许希望得到关心，希望有人问问自己的近况……可这些期待并没有得到多少回应。」<br>
+  <span style="font-size:12px;color:#5b7ba8;">—— 灼灼 · 读原文 →</span></p>
+</div>
+
+<p>这一块同时解决三件事：</p>
+<ul>
+  <li><b>反平淡</b>：从「读一段文字」变成「你的写法 vs 几百人的写法」</li>
+  <li><b>社区感</b>：真实答主出现在产品里，这是赛道二说的「结合社区内容生态」</li>
+  <li><b>合规</b>：只用摘要 + 链接，不复制全文</li>
+</ul>
+
+<!-- ================= 七 ================= -->
+<h2><span class="n">07</span>对社区与用户的实际价值</h2>
+
+<h3><span class="n">7.1</span>对读者</h3>
+<p>把一个「读完就结束」的消费行为，变成一次<strong>有落点的探索</strong>。读者不再被算法喂到哪算哪，而是自己决定故事的走向，并且能看到自己的选择和社区里几百个选择的关系。</p>
+
+<h3><span class="n">7.2</span>对创作者</h3>
+<p>断更的痛，很大程度上不是懒。有答主分析过：「90% 的断更不是因为懒，是因为数据不好 + 心态崩了 + 现实压力。」</p>
+<p>我们的产品给了一个新出口：<strong>作者没写完的故事，可以在读者手里继续生长</strong>。这不是替作者写，是让那个故事不至于死在半路。未来可以延伸出「作者认领分支」「读者接枝」的协作形态。</p>
+
+<h3><span class="n">7.3</span>对平台</h3>
+<ul>
+  <li><b>提升内容的长尾价值</b>：一个断更多年的回答，可以重新被读、被讨论</li>
+  <li><b>增加站内回流</b>：每个结局页都有原文回链，把体验流量导回知乎</li>
+  <li><b>沉淀社区协作的新形态</b>：「一句话开头，几百种人生」从一个阅读现象，变成一个可参与的机制</li>
+</ul>
+
+<!-- ================= 八 ================= -->
+<h2><span class="n">08</span>克制的取舍：这一期不做什么</h2>
+
+<p class="lede">48 小时的窗口里，<strong>知道不做什么比知道做什么更重要</strong>。</p>
+
+<table>
+  <thead><tr><th style="width:170px;">不做</th><th>原因</th></tr></thead>
+  <tbody>
+    <tr><td><b>账号体系 / 登录</b></td><td>评委即开即玩，规避测试账号负担。主流程完全零登录</td></tr>
+    <tr><td><b>UGC 开头</b></td><td>开头质量直接决定整棵树的上限，没有审核链路时放开的成本远高于收益（列入赛后 P2）</td></tr>
+    <tr><td><b>多人共写接枝</b></td><td>需要作者审核与署名规则，两天做不出可信版本（赛后 P3）</td></tr>
+    <tr><td><b>读取盐言付费内容</b></td><td><b>合规红线</b>。不抓取、不续写、不复述任何付费作品原文</td></tr>
+    <tr><td><b>三条数值状态轴</b></td><td>会让验收不可测，且数值条会让气质从「陪故事走完」变成「闯关打怪」</td></tr>
+  </tbody>
+</table>
+
+<div class="warn">
+  <div class="h">合规边界（我们会主动向评委说明）</div>
+  <p>① 三个开头均为原创，只借鉴知乎「一句话开头」这一社区传统的叙事调性，<b>不续写任何具体答主的作品</b>。<br>
+  ② 页面展示的公开回答只作为「这个痛点真实存在」的证据引用，标注作者与原文链接，<b>不复制全文</b>。<br>
+  ③ 不读取、不引用盐言故事等付费内容。<br>
+  ④ 生成文本在页面与分享卡上均标注「AI 生成」。</p>
+</div>
+
+<!-- ================= 九 ================= -->
+<h2><span class="n">09</span>成功指标与验收</h2>
+
+<table>
+  <thead><tr><th style="width:80px;">层级</th><th style="width:190px;">指标</th><th style="width:110px;">目标值</th><th>验证方法</th></tr></thead>
+  <tbody>
+    <tr><td><b>北极星</b></td><td>单用户完整探索一个开头（≥2 次到达结局）</td><td>演示中 100%</td><td>固定脚本第 2–3 步即覆盖，三次连跑每次均需达成</td></tr>
+    <tr><td><b>质量</b></td><td>生成段落「想读下去」通过率</td><td>≥80%</td><td>3 开头 × 3 节 = 9 段，按四项评分卡打分，≥3 分记通过</td></tr>
+    <tr><td><b>稳定性</b></td><td>固定演示脚本全流程无报错</td><td>连续 3 次</td><td>清空缓存 → 按脚本走完 → 重复三次，第三次开 DevTools 验证</td></tr>
+    <tr><td><b>传播</b></td><td>路径分享意愿</td><td>定性</td><td>现场问 5 位观众「会不会把这个结局发给朋友、发给谁」</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="n">9.1</span>质量评分卡</h3>
+<p>每段 120–180 字，四项各 1 分，≥3 分记通过：</p>
+<ol>
+  <li>段末留下了一个未解的问题或反常事实</li>
+  <li>出现至少一个具体可感的物件、数字或动作</li>
+  <li>与前序节点的角色状态、事实、时间线完全一致</li>
+  <li>读完当下有立刻点下一个选项的冲动</li>
+</ol>
+
+<h3><span class="n">9.2</span>已完成的技术验证</h3>
+<table>
+  <thead><tr><th style="width:200px;">检查项</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>三棵故事树完整性</td><td>各 8 条路径、8 个唯一结局，共 24 个结局，<b>0 缺失节点</b></td></tr>
+    <tr><td>刘看山情绪映射</td><td>6 种情绪 → 6 个动作，<b>全部映射正确</b></td></tr>
+    <tr><td>社区对照覆盖</td><td>A 8/8、B 8/8、C 8/8 写法均有匹配条目</td></tr>
+    <tr><td>单文件离线运行</td><td>素材已 base64 内联，<b>零外部依赖</b>，双击即可跑</td></tr>
+    <tr><td>移动端渲染</td><td>390px 视口下无溢出、无遮挡</td></tr>
+  </tbody>
+</table>
+
+<h3><span class="n">9.3</span>已知限制（如实说明）</h3>
+<ul>
+  <li>三个断章为原创，不是真实答主作品——这是刻意的合规选择，不是能力不足</li>
+  <li>「再长一枝」在未配置后端代理时走离线示例文本，会明确提示当前为示例模式</li>
+  <li>路径状态只存浏览器本地，换设备不保留</li>
+  <li>暂不支持 UGC 开头与多人共写（列入赛后路线）</li>
+</ul>
+
+<!-- ================= 结尾 ================= -->
+<h2><span class="n">10</span>一句话总结</h2>
+
+<p class="lede">知乎最有生命力的内容形态，是「一个问题下面几百种人生」。<br>《后来》做的，是让读者终于可以<strong>走进去，选一条，看看它通向哪里</strong>。</p>
+
+<p>而刘看山做的，是在那条路上陪着你——它不说话，只在你走到遗憾的地方时，悄悄低下头。</p>
+
+</div>
+
+<div class="foot">
+  <p><strong>参考资料</strong></p>
+  <p>① 知乎答主鬼鬼《没写过结尾，就相当于没写过小说》｜② 知乎答主休来休去、季夏关于断更与追更的讨论｜③ 知乎答主行云流水对「一句话写出九个故事」的拆解｜④ 知乎答主 PRVsZ8 关于「互动小说最难的不是分支多」的经验｜⑤ 知乎黑客松 S3 官方开发者手册（赛制、评分权重、交付要求）</p>
+  <p style="margin-top:12px;">本文档为参赛作品说明，不含任何密钥或用户隐私数据。刘看山形象素材来自黑客松官方素材包，仅用于本次赛事展示。</p>
+</div>
+
+</div>
+</body>
+</html>

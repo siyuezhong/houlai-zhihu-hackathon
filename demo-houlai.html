@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0f14">
+<title>后来 · 刘看山陪你走完那些没写完的知乎故事</title>
+<style>
+:root{
+  --bg:#0d0f14;
+  --bg2:#13161e;
+  --bg3:#1c2030;
+  --glow:rgba(100,120,255,.07);
+  --ink:#e8e6f0;
+  --ink2:#a8a4b8;
+  --ink3:#5a5870;
+  --rule:#2a2d3a;
+  --accent:#e05a3a;
+  --accent-soft:rgba(224,90,58,.12);
+  --blue:#4a7fff;
+  --blue-soft:rgba(74,127,255,.1);
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);transition:background-color .9s ease;}
+body{
+  color:var(--ink);font-family:var(--serif);
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;
+}
+.shell{
+  max-width:480px;margin:0 auto;padding:0 24px;
+  min-height:100vh;position:relative;display:flex;flex-direction:column;
+}
+.screen{display:none;flex-direction:column;min-height:100vh;padding-bottom:104px;}
+.screen.on{display:flex;}
+
+/* ===== 刘看山 GIF 角色 ===== */
+/* 首页：内联在标题区，不遮挡内容 */
+.ks-home{
+  position:absolute;top:46px;right:0;
+  width:78px;height:78px;pointer-events:none;
+}
+.ks-home img{width:100%;height:100%;display:block;object-fit:contain;}
+/* 阅读/结局：浮动在右下，仅这两个屏显示 */
+.ks-float{
+  position:fixed;bottom:12px;right:max(calc(50% - 240px + 8px), 8px);
+  width:62px;height:62px;pointer-events:none;z-index:50;
+  opacity:0;transition:opacity .35s;
+  filter:drop-shadow(0 4px 14px rgba(0,0,0,.5));
+}
+body.in-story .ks-float{opacity:1;}
+body.at-end .ks-float{opacity:0;}   /* 结局页：浮动实例隐藏，动画进卡片 */
+body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画放大 */
+.ks-float img{width:100%;height:100%;display:block;object-fit:contain;}
+@keyframes ksFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-3px);}
+}
+.ks-home img,.ks-float img{animation:ksFloat 3.6s ease-in-out infinite;}
+
+/* ===== 首页 ===== */
+.home-header{padding:56px 0 0;}
+.zhihu-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--blue-soft);border:1px solid rgba(74,127,255,.2);
+  border-radius:100px;padding:5px 12px;margin-bottom:28px;
+}
+.zhihu-badge .z{
+  font-family:var(--sans);font-size:11px;color:var(--blue);
+  font-weight:600;letter-spacing:.08em;
+}
+.brand-title{
+  font-size:38px;font-weight:700;line-height:1.15;letter-spacing:.02em;
+  color:var(--ink);margin:0 0 8px;
+}
+.brand-title .dot{color:var(--accent);}
+.brand-sub{
+  font-family:var(--sans);font-size:13px;color:var(--ink2);
+  line-height:1.7;margin:0 0 32px;
+}
+.brand-sub strong{color:var(--ink);}
+.pick-hint{
+  font-family:var(--sans);font-size:10.5px;color:var(--ink3);
+  letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px;
+}
+.card{
+  border:1px solid var(--rule);background:var(--bg2);border-radius:8px;
+  padding:20px 18px 16px;margin-bottom:12px;cursor:pointer;position:relative;overflow:hidden;
+  transition:border-color .22s,transform .18s,box-shadow .22s;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 50%, var(--glow), transparent 70%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.card:hover::before{opacity:1;}
+.card:hover{border-color:#3a3e52;box-shadow:0 4px 24px rgba(0,0,0,.3);}
+.card:active{transform:scale(.985);}
+.card .src{
+  font-family:var(--sans);font-size:10px;color:var(--blue);
+  letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:5px;
+}
+.card .src::before{
+  content:'';display:inline-block;width:5px;height:5px;
+  background:var(--blue);border-radius:50%;flex:none;
+}
+.card .qt{
+  font-size:15.5px;line-height:1.9;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card .ft{margin-top:13px;display:flex;align-items:center;justify-content:space-between;}
+.card .mood{
+  font-family:var(--sans);font-size:10.5px;color:var(--accent);
+  background:var(--accent-soft);padding:3px 9px;border-radius:3px;letter-spacing:.06em;
+}
+.card .go{font-family:var(--sans);font-size:10.5px;color:var(--ink3);letter-spacing:.1em;}
+.home-foot{
+  margin-top:auto;padding-top:28px;
+  font-family:var(--sans);font-size:10.5px;color:var(--ink3);line-height:1.9;
+}
+
+/* ===== 阅读页 ===== */
+.topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:20px 0 0;min-height:44px;
+}
+.back{
+  font-family:var(--sans);font-size:12px;color:var(--ink3);
+  background:none;border:none;padding:5px 0;cursor:pointer;letter-spacing:.04em;
+  flex:none;
+}
+.back:active{color:var(--accent);}
+.crumbs{display:flex;align-items:center;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none;}
+.crumbs::-webkit-scrollbar{display:none;}
+.crumb{
+  width:7px;height:7px;border-radius:50%;background:var(--rule);flex:none;
+  border:none;padding:0;cursor:pointer;transition:.2s;
+}
+.crumb.done{background:var(--accent);opacity:.5;}
+.crumb.cur{background:var(--accent);transform:scale(1.5);}
+.crumb:active{transform:scale(1.7);}
+
+.glow-wrap{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:30px 0 20px;position:relative;
+}
+.glow-wrap::before{
+  content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle, rgba(74,127,255,.04) 0%, transparent 70%);
+  pointer-events:none;
+}
+/* 旁白行 */
+.narrator{
+  font-family:var(--sans);font-size:11.5px;color:var(--ink3);
+  letter-spacing:.1em;margin-bottom:18px;line-height:1.6;
+  opacity:0;transition:opacity .6s .2s;
+}
+.narrator.show{opacity:1;}
+
+.prose{font-size:16px;line-height:2.1;color:var(--ink);letter-spacing:.01em;text-align:justify;}
+.prose p{margin:0 0 1em;}
+.prose p:last-child{margin-bottom:0;}
+/* ② 首字下沉 */
+.prose p:first-child::first-letter{font-family:var(--serif);font-size:26px;line-height:1;letter-spacing:0;}
+/* ② 关键意象词：情绪色细下划线 */
+.prose .kw{border-bottom:1px solid rgba(224,90,58,.6);padding-bottom:1px;}
+/* 打字机光标 */
+.cursor{
+  display:inline-block;width:1.5px;height:1em;
+  background:var(--accent);margin-left:1px;vertical-align:text-bottom;
+  animation:blink 1s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* 暗场遮罩 */
+.veil{
+  position:fixed;inset:0;background:var(--bg);
+  opacity:0;pointer-events:none;z-index:60;transition:opacity .2s;
+}
+.veil.show{opacity:1;pointer-events:all;}
+
+.choices{margin-top:28px;display:flex;flex-direction:column;gap:10px;}
+.choice{
+  width:100%;text-align:left;background:var(--bg2);border:1px solid var(--rule);
+  border-radius:8px;padding:16px 16px;cursor:pointer;font-family:var(--serif);
+  font-size:14.5px;line-height:1.75;color:var(--ink);
+  transition:border-color .2s,background .2s,transform .15s,opacity .4s;
+  opacity:0;transform:translateY(8px);
+}
+.choice.show{opacity:1;transform:none;}
+.choice:hover{border-color:#4a4e62;background:var(--bg3);}
+.choice:active{transform:scale(.985);}
+.choice .idx{
+  font-family:var(--sans);font-size:10px;color:var(--accent);
+  letter-spacing:.14em;display:block;margin-bottom:5px;
+}
+
+/* ===== 结局页 ===== */
+.endtag{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.22em;
+  color:var(--ink3);margin-bottom:14px;text-transform:uppercase;
+}
+.endmood{
+  font-size:38px;letter-spacing:.12em;line-height:1.2;margin-bottom:4px;font-weight:700;
+}
+.endmood.m1{color:var(--accent);}
+.endmood.m2{color:#4a9fff;}
+.endmood.m3{color:#4aaf6e;}
+.endmood.m4{color:#9b7fff;}
+.endmood.m5{color:#ff9b4a;}
+.end-sub{font-family:var(--sans);font-size:11.5px;color:var(--ink3);letter-spacing:.1em;margin-bottom:28px;}
+.endtext{font-size:15.5px;line-height:2.1;color:var(--ink2);text-align:justify;margin-bottom:30px;}
+.endtext p{margin:0 0 .95em;}
+/* 结局页两段式：情绪落点在前，探索层折叠 */
+.end-cta{margin:4px 0 2px;}
+.end-explore{display:none;}
+.end-explore.open{display:block;border-top:1px solid var(--rule);padding-top:24px;margin-top:24px;}
+/* ③ 结局海报：竖排收束句 + 情绪印章 */
+.poster{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:18px;margin:2px 0 30px;position:relative;padding:22px 6px 16px;min-height:190px;}
+.poster .pcol{writing-mode:vertical-rl;font-family:var(--serif);font-size:28px;line-height:1.5;letter-spacing:.32em;}
+.poster .pmeta{writing-mode:vertical-rl;font-family:var(--sans);font-size:10px;letter-spacing:.42em;color:var(--ink3);}
+.poster .pseal{position:absolute;left:14px;bottom:16px;writing-mode:vertical-rl;font-size:12px;letter-spacing:.3em;border:1.5px solid;border-radius:3px;padding:7px 4px 6px 3px;}
+
+/* 刘看山说 */
+.ks-says{
+  background:var(--bg2);border:1px solid var(--rule);border-radius:10px;
+  padding:18px 16px 16px;margin-bottom:26px;position:relative;
+}
+.ks-says::before{
+  content:'';position:absolute;top:-1px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--accent));border-radius:10px 10px 0 0;
+}
+.ks-says .ksh{
+  display:flex;align-items:center;gap:9px;margin-bottom:11px;
+}
+.ks-says .ksicon{width:28px;height:28px;flex:none;}
+.ks-says .kslabel{font-family:var(--sans);font-size:11px;color:var(--blue);letter-spacing:.08em;}
+.ks-says .ksbody{font-size:14px;line-height:1.9;color:var(--ink2);}
+.ks-says .ksbody em{font-style:normal;color:var(--ink);}
+
+.replay{border-top:1px solid var(--rule);padding-top:20px;margin-bottom:22px;}
+.replay .h{
+  font-family:var(--sans);font-size:10px;color:var(--ink3);
+  letter-spacing:.2em;margin-bottom:12px;text-transform:uppercase;
+}
+.rstep{display:flex;gap:10px;margin-bottom:9px;align-items:flex-start;}
+.rstep .n{
+  font-family:var(--sans);font-size:10px;color:var(--ink3);
+  border:1px solid var(--rule);border-radius:50%;width:17px;height:17px;
+  display:flex;align-items:center;justify-content:center;flex:none;margin-top:3px;
+}
+.rstep .t{font-size:13px;line-height:1.75;color:var(--ink2);}
+
+.stylebox{
+  background:var(--accent-soft);border:1px solid rgba(224,90,58,.18);
+  border-radius:8px;padding:14px 16px;margin-bottom:26px;
+}
+.stylebox .h{
+  font-family:var(--sans);font-size:10px;color:var(--accent);
+  letter-spacing:.18em;margin-bottom:7px;text-transform:uppercase;
+}
+.stylebox p{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink2);}
+.stylebox strong{color:var(--ink);}
+
+/* 社区对照 */
+.community{
+  border:1px solid var(--rule);border-radius:10px;
+  padding:16px 15px;margin-bottom:24px;background:rgba(74,127,255,.04);
+}
+.community .ch{
+  display:flex;align-items:center;gap:7px;margin-bottom:5px;
+}
+.community .ch svg{width:13px;height:13px;flex:none;}
+.community .chl{font-family:var(--sans);font-size:11px;color:var(--blue);letter-spacing:.06em;}
+.community .cnote{
+  font-family:var(--sans);font-size:10.5px;color:var(--ink3);
+  margin-bottom:13px;line-height:1.6;
+}
+.citem{
+  padding:11px 0 11px 11px;border-left:2px solid rgba(74,127,255,.25);
+  margin-bottom:10px;
+}
+.citem:last-child{margin-bottom:0;}
+.citem .ct{font-size:13.5px;line-height:1.8;color:var(--ink2);margin-bottom:6px;}
+.citem .cm{
+  font-family:var(--sans);font-size:10px;color:var(--ink3);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.citem .cm a{color:var(--blue);text-decoration:none;}
+.citem .cm a:hover{text-decoration:underline;}
+
+/* 再长一枝 */
+.grow-box{
+  border:1px dashed var(--rule);border-radius:10px;
+  padding:16px 15px;margin-bottom:24px;
+}
+.grow-box .gh{
+  font-family:var(--sans);font-size:11px;color:var(--ink3);
+  letter-spacing:.1em;margin-bottom:10px;
+}
+.grow-out{
+  font-size:14.5px;line-height:1.95;color:var(--ink);
+  min-height:0;margin-bottom:12px;text-align:justify;
+}
+.grow-out:empty{display:none;}
+.grow-status{
+  font-family:var(--sans);font-size:10.5px;color:var(--ink3);
+  margin-bottom:10px;line-height:1.6;
+}
+.grow-status.err{color:var(--accent);}
+
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:24px;}
+.treemap{margin-bottom:20px;}
+.treemap svg{width:100%;height:auto;display:block;}
+.tcap{font-family:var(--sans);font-size:10px;color:#565d73;text-align:center;margin-top:7px;letter-spacing:.05em;}
+.gcell{
+  aspect-ratio:1;border:1px solid var(--rule);border-radius:6px;background:var(--bg2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--sans);font-size:9px;color:var(--ink3);cursor:pointer;transition:.2s;
+}
+.gcell.lit{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.gcell.cur{box-shadow:0 0 0 2px var(--accent) inset;}
+.gcell .num{font-size:11px;margin-bottom:2px;}
+
+.btnrow{display:flex;flex-direction:column;gap:9px;padding-top:4px;}
+.btn{
+  width:100%;padding:15px;border-radius:8px;cursor:pointer;
+  font-family:var(--sans);font-size:13.5px;letter-spacing:.06em;
+  border:1px solid var(--rule);background:var(--bg2);color:var(--ink);
+  transition:.2s;
+}
+.btn:hover{border-color:#4a4e62;background:var(--bg3);}
+.btn:active{transform:scale(.99);}
+.btn.primary{
+  background:linear-gradient(135deg,#2244cc,#4a7fff);
+  color:#fff;border-color:transparent;
+}
+.btn.primary:hover{background:linear-gradient(135deg,#2a50dd,#5a8fff);}
+
+/* ===== 分享卡 ===== */
+.scard{
+  background:linear-gradient(160deg,#141828,#0d1120);
+  border:1px solid #2a2d3a;border-radius:12px;
+  padding:30px 24px;margin:6px 0 22px;position:relative;overflow:hidden;
+}
+.scard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--accent));
+}
+.scard .sk{font-family:var(--sans);font-size:10px;letter-spacing:.22em;color:#4a4e62;margin-bottom:18px;}
+.scard .sq{font-size:15.5px;line-height:1.9;margin-bottom:20px;color:#c8c4d8;}
+.scard .sm{font-size:30px;letter-spacing:.1em;color:var(--accent);margin-bottom:4px;font-weight:700;}
+.scard .ss{font-family:var(--sans);font-size:11px;color:#5a5870;letter-spacing:.08em;line-height:1.7;}
+.scard .ks-row{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid #1e2030;}
+.scard .ks-row svg{width:22px;height:22px;flex:none;}
+.scard .ks-row span{font-family:var(--sans);font-size:10px;color:#3a4060;letter-spacing:.08em;}
+
+.toast{
+  position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(10px);
+  background:var(--bg3);border:1px solid var(--rule);color:var(--ink);
+  font-family:var(--sans);font-size:12.5px;padding:10px 18px;border-radius:8px;
+  opacity:0;pointer-events:none;transition:.28s;z-index:99;white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:380px){
+  .shell{padding:0 18px;}
+  .prose{font-size:15px;}
+  .endmood{font-size:32px;}
+  .brand-title{font-size:34px;}
+}
+</style>
+</head>
+<body>
+<div class="veil" id="veil"></div>
+<!-- 刘看山浮动角色（仅阅读/结局/分享卡显示，由 body.in-story 控制） -->
+<div class="ks-float" id="ksFloat">
+  <img id="ksimg" src="assets/kanshan/idle.gif" alt="刘看山">
+</div>
+<div class="shell">
+<!-- ================= 首页 ================= -->
+<div class="screen on" id="s-home">
+  <div class="home-header">
+    <!-- 首页内联角色，不遮挡卡片 -->
+    <div class="ks-home">
+      <img id="ksHomeImg" src="assets/kanshan/hello.gif" alt="刘看山">
+    </div>
+    <div class="zhihu-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <path d="M5 13.5 13 5l-1 5.5H19l-8 8.5 1-5.5H5z" fill="#4a7fff"/>
+      </svg>
+      <span class="z">知乎 · 没写完的故事</span>
+    </div>
+    <h1 class="brand-title">后来<span class="dot">。</span></h1>
+    <p class="brand-sub">刘看山陪你走完那些<strong>没写完的知乎故事</strong>。<br>每走一步，都是你在替作者回答「后来呢」。</p>
+    <div class="pick-hint">选 一 个 断 章</div>
+  </div>
+  <div id="cards"></div>
+  <div class="home-foot">三个开头均为原创，致敬知乎「一句话开头」的社区传统。<br>本页文字由人工撰写，不含任何抓取内容。</div>
+</div>
+
+<!-- ================= 阅读 ================= -->
+<div class="screen" id="s-read">
+  <div class="topbar">
+    <button class="back" id="btn-back">← 断章</button>
+    <div class="crumbs" id="crumbs"></div>
+  </div>
+  <div class="glow-wrap" id="stage">
+    <div class="narrator" id="narrator">—— 那一刻，你还有一个选择。</div>
+    <div class="prose" id="prose"></div>
+    <div class="choices" id="choices"></div>
+  </div>
+</div>
+
+<!-- ================= 结局 ================= -->
+<div class="screen" id="s-end">
+  <div class="topbar">
+    <button class="back" id="btn-back2">← 断章</button>
+    <div class="crumbs" id="crumbs2"></div>
+  </div>
+  <div class="glow-wrap" style="justify-content:flex-start;padding-top:26px;">
+    <div class="endtag" id="endtag"></div>
+    <div class="endmood" id="endmood"></div>
+    <div class="end-sub" id="endline"></div>
+    <div class="endtext" id="endtext"></div>
+    <div class="poster" id="poster">
+      <div class="pcol" id="pcol"></div>
+      <div class="pmeta" id="pmeta"></div>
+      <div class="pseal" id="pseal"></div>
+    </div>
+    <div class="ks-says">
+      <div class="ksh">
+        <img class="ksicon" src="assets/kanshan/idle.gif" alt="刘看山">
+        <span class="kslabel">看山陪你看完了，它说——</span>
+      </div>
+      <div class="ksbody" id="ksbody"></div>
+    </div>
+    <div class="btnrow end-cta">
+      <button class="btn primary" id="btn-next2">再走一条</button>
+      <button class="btn" id="btn-unfold">你走过的路 · 知乎上的人怎么写 ↓</button>
+    </div>
+    <div class="end-explore" id="endExplore">
+    <div class="replay">
+      <div class="h">你 走 过 的 路</div>
+      <div id="replaylist"></div>
+    </div>
+    <div class="stylebox">
+      <div class="h">这 是 第 几 种 结 局</div>
+      <p id="styletext"></p>
+    </div>
+    <div class="community" id="community">
+      <div class="ch">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 13.5 13 5l-1 5.5H19l-8 8.5 1-5.5H5z" fill="#4a7fff"/></svg>
+        <span class="chl">知乎上的人怎么写的</span>
+      </div>
+      <div class="cnote" id="cnote"></div>
+      <div id="clist"></div>
+    </div>
+    <div class="grow-box">
+      <div class="gh">让 这 棵 树 再 长 一 枝</div>
+      <div class="grow-status" id="grow-status">由知乎直答实时续写，每次结果都不一样。</div>
+      <div class="grow-out" id="grow-out"></div>
+      <button class="btn" id="btn-grow">生成一个新的结局</button>
+    </div>
+    <div class="grid8" id="grid8"></div>
+    <div class="btnrow">
+      <button class="btn primary" id="btn-next">再走一条</button>
+      <button class="btn" id="btn-card">做成一张卡</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 分享卡 ================= -->
+<div class="screen" id="s-card">
+  <div class="topbar">
+    <button class="back" id="btn-back3">← 返回</button>
+  </div>
+  <div class="glow-wrap" style="justify-content:flex-start;padding-top:20px;">
+    <div class="scard" id="scard">
+      <div class="sk">后 来 · 一 个 没 写 完 的 知 乎 故 事</div>
+      <div class="sq" id="sk-quote"></div>
+      <div class="sm" id="sk-mood"></div>
+      <div class="ss" id="sk-path"></div>
+      <div class="ks-row">
+        <img src="assets/kanshan/idle.gif" alt="刘看山">
+        <span>知乎黑客松 S3 · 赛道二 · 刘看山 IP 创作授权</span>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="btn-copy">复制这张卡的文字</button>
+      <button class="btn" id="btn-home">回到开头</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   故事树数据
+   ========================================================= */
+const TREES = {
+A: {
+  id:"A", mood:"悬疑",
+  srcLabel:"灵感来自知乎问题：以一句话为开头写故事",
+  srcUrl:"https://www.zhihu.com/question/648950325",
+  quote:"我妈出门前从不锁门。她说这条巷子里没人会偷东西。可那天我放学回来，门上多了一把锁——从外面锁的。",
+  start:"A0",
+  nodes:{
+    A0:{text:["巷子叫槐树巷，槐树早就没了，名字还留着。我们家在第七户，红漆门，门口的台阶有一块是缺角的，我从小踩到大。","我妈这个人，一辈子不锁门。她说，锁上是防人，防人就是把人想坏了。","可那天我五点四十到家，太阳还挂在楼道口，门上多了一把锁。一串新的，铜的，从外面锁上的。","我把耳朵贴上去。屋里有个人，在很小声地数数。","「……四十七，四十八，四十九……」"],choices:[{label:"我趴在窗户上往里看。",next:"A1a"},{label:"我跑去隔壁借电话，给我妈打。",next:"A1b"}]},
+    A1a:{text:["窗台很高，我搬了块砖垫脚。玻璃上有一层灰，我用袖子擦出一块。","屋里没开灯。我看见了那个数数的人——是我妈。","她坐在小马扎上，背对着我，面前摊着一地的白纸，一张一张地数。数到一百的时候，她停下来，重新从一数起。"],choices:[{label:"我拍窗户喊她。",next:"A2a1"},{label:"我绕到后门，那扇门从来不锁。",next:"A2a2"}]},
+    A1b:{text:["隔壁张姨在择韭菜。她听说我妈锁了门，手停了一下，一根韭菜掉在地上。","她没借我电话。她先问我，你爸今天回来了没有。","我说没有，我爸三年没回来了。","张姨说，那你别打电话了，你先在我家待着，我给你下碗面。","她转身的时候，我看见她把手在围裙上擦了两遍。"],choices:[{label:"我吃了那碗面。",next:"A2b1"},{label:"我趁她下面条，跑回去了。",next:"A2b2"}]},
+    A2a1:{text:["我拍了三下。我妈没回头。","我又拍，玻璃震得嗡嗡响。她终于转过身，脸上没有表情，只是站起来，走到窗边，把窗帘拉上了。","窗帘是蓝布的，我妈自己缝的。拉上之后，屋里还在数数。"],choices:[{label:"我一直拍，拍到她把门打开。",next:"A_E1"},{label:"我绕到后窗，翻进去看她在数什么。",next:"A_E2"}]},
+    A2a2:{text:["后门是木头的，插销早就坏了，我妈一直说修，一直没修。","我推开的时候，声音很轻。","厨房里没有人。碗筷摆在桌上，三副。","我们家只有两个人。"],choices:[{label:"我数了数那三副碗筷。",next:"A_E3"},{label:"我把多出来的那副收进柜子。",next:"A_E4"}]},
+    A2b1:{text:["张姨的面里有荷包蛋，两个。她自己孩子都没有吃两个。","我吃到一半，听见外面有动静。","张姨站起来，往窗边走了两步，又退回来了。"],choices:[{label:"我放下筷子往外走。",next:"A_E5"},{label:"我坐着，把面吃完了。",next:"A_E6"}]},
+    A2b2:{text:["我跑回门口的时候，锁还在。","但我妈站在门里面，隔着门板跟我说话。","她说，你去张姨家待着，妈有点事。她的声音很平静，平静得不像她。"],choices:[{label:"我说，我不走，你把门打开。",next:"A_E7"},{label:"我说好，然后没走。",next:"A_E8"}]},
+    A_E1:{mood:"遗憾",style:"克制型",ksays:"你一直拍到她开门。看山读到这里，尾巴慢慢垂了下来。知乎上的人类朋友写过：有些门是用沉默锁上的，不是用钥匙。",styleNote:"所有情绪都藏在一个「哦」和一把消失的锁里，作者一次都没有解释。这是最难写、也最容易被记住的写法。",text:["她开门的时候，手里还捏着一张纸。","她看见我，愣了一下，然后说，你怎么回来了。","我说，我一直住这儿。","她低头看了看手里的纸，说，哦。","那天晚上她做了饭，两个人吃完，谁也没提锁门的事。第二天早上，门上的锁不见了。","过了很久我才知道，那天是我爸的忌日。她数的是他留下的欠条，一共一千三百二十七张。"]},
+    A_E2:{mood:"遗憾",style:"留白型",ksays:"你蹲下来等了。看山在北极学会的第一件事就是等——等冰化，等鱼来，等极夜过去。知乎上有人写过：有些门，你不敲它才会打开。",styleNote:"用一个未发生的动作收尾。作者不告诉你门为什么锁，只让你记住那个趴在窗台上的傍晚。",text:["我翻进后院，趴在窗台上，看了她一下午。","天黑了，屋里的数数声停了。","我听见椅子挪动的声音，然后是很长的安静。","再然后，门从里面开了。我妈站在门口，头发乱着，看见我，第一句话是：饭在锅里。","那锅饭是凉的。","我们谁也没提那把锁。后来我长大了，才明白有些门是从外面锁的，有些是从里面。"]},
+    A_E3:{mood:"惊悚",style:"民俗型",ksays:"三副碗筷。看山数了两遍，第二遍的时候耳朵竖起来了。知乎上有人问过：横着放的筷子，是给走了的人留的。你数了数，你知道了。",styleNote:"靠一个地方的规矩撑起全部悬念。读者不需要被吓，只要知道「横着放的筷子」是什么意思就够了。",text:["一副是我的，小碗。一副是我妈的，缺了个口。","第三副是新的，白瓷，摆在我爸以前坐的那个位置。筷子横着放，朝着门口。","我们这儿有个规矩：给走了的人摆筷子，要横着放，这样他回来的时候才拿得顺手。","我站在那儿，听见里屋的数数声停了。","我妈走出来，看见我，说，洗手吃饭。"]},
+    A_E4:{mood:"遗憾",style:"动作型",ksays:"你把那副碗筷收进去了，她又摆回来了，摆得比刚才还正。看山看到这里，把脸埋进了爪子里。知乎上有人说：有些事不是不知道，是选择不让它发生。",styleNote:"用一个「摆回去」的动作代替一万句解释。人物没有台词，但她的固执全在手上。",text:["我把那副碗筷收进柜子，动作很轻。","里屋的门开了。我妈站在门口，看着我，什么也没说。她的眼睛是红的。","过了一会儿，她说，你别动那个位置。","我说，妈，爸不回来了。","她说，我知道。","然后她走过去，把碗筷重新拿出来，摆好，摆得比刚才还正。"]},
+    A_E5:{mood:"释然",style:"反转型",ksays:"她说，哦，我锁错了。看山竖着的耳朵，慢慢放平了。知乎上有人写过：最恐怖的事情，真相有时候只是一句口误，轻得让人不好意思刚才那么害怕。",styleNote:"把「锁门」从恐怖重新解释成一句口误。真相很轻，轻到让人不好意思追问。",text:["我走到门口，看见我妈站在巷子里。","她穿着拖鞋，一只脚上没穿袜子，手里拎着那把铜锁。","她看见我，说，你怎么在别人家。","我说，你锁门了。","她低头看了看手里的锁，好像才想起来。她说，哦，我锁错了。","那天她牵着我的手回家，一路上手很凉。锁被她扔进了巷口的垃圾桶。"]},
+    A_E6:{mood:"释然",style:"旁观型",ksays:"你把面吃完了，也听见了那句「都三年了」。看山注意到，那锅饭是热的。知乎上最多人写的结局不是揭破，是旁观——看完之后，把日子过热。",styleNote:"主角退到边上，让两个大人的沉默成为主体。结尾那锅热饭，是这条线独有的温度。",text:["我把面吃完了，连汤都喝了。","张姨一直站在窗边往外看，背对着我。等我放下碗，她转过身，眼睛有点红。","她说，你妈这人，心里苦。","我说，我知道。","她说，你不知道。","那天我妈来接我的时候，张姨没让她进门。两个女人在门口说了很久，声音很低。我只听清一句：都三年了。","后来我妈牵着我回家，一路没说话。","到家门口，她说，饿了吧，锅里给你留了饭。","那锅饭是热的。"]},
+    A_E7:{mood:"爽感",style:"揭底型",ksays:"她数了三年，不是数着玩，是在等今天。看山爸爸说过，狐狸会把最重要的东西埋在最深的雪下面。知乎上有人写过：最高级的反击不是掀桌子，是把每一张欠条都留着。",styleNote:"把「数数」从疯癫重新解释为清算准备。三年的怪异在一个动作里全部翻转，爽感来自清醒，不来自冲突。",text:["我说，你开门。","门里面安静了很久。然后锁开了。她站在门缝里，手里攥着厚厚一沓纸，说，再给我三天。","第四天晚上，有人砸门。两个人，穿皮夹克，说来找我妈「谈谈」。","我妈把门开了。她把那沓纸往桌上一放，说，数吧。","一千三百二十七张欠条，一张不多。她说，钱在这儿，当着我的面点清，以后这条巷子别再来。","皮夹克点钱的时候，她站在旁边看着，腰挺得很直。那天她数数的声音很大，全巷子都听见了。","人走了以后她说，其实上个月就凑够了。她想等一个当着人面的日子。","锁从那天起，没再挂上。"]},
+    A_E8:{mood:"反转",style:"揭底型",ksays:"她说，妈不是锁门，妈是怕人进来。看山读到这里才明白：原来有的大人也会怕。知乎上最多人点赞的结局不是揭破，是明白了——有些门，从一开始锁的就不是外面的人。",styleNote:"把恐惧的原点从「有坏人」翻成「怕人进来」。一句话改写前文所有细节的重量。",text:["我说好，然后蹲在了门口。","我听见她走远了，然后是抽屉拉开的声音。","天黑的时候，门开了。我妈看见我，没有惊讶。她蹲下来，跟我平视。","她说，你都听见了。","我说，嗯。","她说，那妈就不瞒你了。","那天她告诉我，我爸不是走了，是欠了钱走的。她把每一笔都记着，记了三年。","她说，妈不是锁门，妈是怕人进来。"]}
+  }
+},
+B: {
+  id:"B", mood:"亲情",
+  srcLabel:"灵感来自知乎问题：如何用一句话写尽人生",
+  srcUrl:"https://www.zhihu.com/question/11865892881",
+  quote:"我爸是个会计，一辈子没算错过一笔账。他退休那天，我妈把他的算盘扔了。他没说什么，第二天早上六点，准时出门。",
+  start:"B0",
+  nodes:{
+    B0:{text:["他六点出门，六点回来，风雨无阻，八年。","我妈问他去哪，他说散步。可散步的人不会带保温杯，不会带一份叠得整整齐齐的报纸。","我妈走后的第三个月，他还是六点出门。","有一天我起夜，看见他在玄关穿鞋。天没亮，他穿得很仔细，鞋带系了两遍。"],choices:[{label:"有一天，我跟着他去了。",next:"B1a"},{label:"我翻了他的抽屉。",next:"B1b"}]},
+    B1a:{text:["公交坐了四十分钟，到城西。他下车，走进一栋老楼，三层，门口的牌子写着「夕阳红活动中心」。","我隔着玻璃看了很久。","屋里坐了十几个老人。我爸在最角落，面前摆着一副崭新的算盘，正在教一个老太太拨珠。","他说话的时候，背挺得很直。那是我很多年没见过的样子。"],choices:[{label:"我推门进去了。",next:"B2a1"},{label:"我在楼下站到天黑，然后回家。",next:"B2a2"}]},
+    B1b:{text:["抽屉最底下压着一本硬皮账本。他做了一辈子账，字还是那么工整。","我以为是钱。翻开才发现，每一页只有一行字，一个名字，后面跟着日期。","最后一页写着：八年四个月，共三千零六十二人。","底下还有一行，笔迹比前面都轻：今天没去，她没来。"],choices:[{label:"我把账本放回原处，装作没看见。",next:"B2b1"},{label:"我拿着账本，等他回来。",next:"B2b2"}]},
+    B2a1:{text:["门一推开，十几个老人都抬头看我。我爸也抬头了。","他没问我为什么来。他只是把算盘往旁边挪了挪，空出一个位子。","那个老太太冲我笑，说，你是老周的儿子吧，你爸天天念叨你。","我爸说，别听他瞎说。"],choices:[{label:"我坐下了。",next:"B_E2"},{label:"我说，爸，回家吧。",next:"B_E4"}]},
+    B2a2:{text:["我在楼下站到天黑。六点整，他出来了，手里拎着保温杯，杯子里还有半杯水。","他看见我，脚步顿了一下，然后接着走。","回家路上我们谁也没说话。到家门口，他掏钥匙，掏了两次才掏出来。","他说，今天怎么在家。","我说，休息。"],choices:[{label:"我问，那个学算盘的，是谁。",next:"B_E1"},{label:"我说，明天我跟你一起去。",next:"B_E6"}]},
+    B2b1:{text:["我把账本放回去，位置都对好了，连压在上面的那副老花镜角度都没变。","第二天他照常六点出门。","我在厨房煮了个鸡蛋，追出去塞给他。他愣了一下，接过去，说，今天怎么这么早。","我说，睡不着。"],choices:[{label:"我说，爸，那三千零六十二个人，都是谁。",next:"B_E5"},{label:"我什么也没说，看他走远。",next:"B_E3"}]},
+    B2b2:{text:["他六点回来，看见我坐在客厅，账本摊在桌上。","他站在门口，没换鞋，站了很久。","然后他走过来，坐下，把账本合上，又打开。","他说，你妈嫌我一辈子只会算账。"],choices:[{label:"我说，那你现在算的是什么。",next:"B_E7"},{label:"我说，教我吧。",next:"B_E8"}]},
+    B_E1:{mood:"遗憾",style:"克制型",ksays:"他说「哦」，然后去洗了保温杯。看山把这句读了两遍。知乎上有人说：「哦」这个字，装得下所有说不出口的话。看山猜，人类都用过。",styleNote:"父子俩都说「散步」，谁也没有点破。全文没有一句抒情，情绪全压在那两次掏钥匙上。",text:["他换鞋的手停了一下。","他说，哦。","然后他进厨房，把保温杯洗了，倒扣在沥水架上。水声很响。","那之后他还是六点出门。我也没再问。","我妈在的时候，家里三个人，话最少的是他。我妈走了，家里两个人，话更少了。","有些事情知道了，反而更说不出口。"]},
+    B_E2:{mood:"释然",style:"传承型",ksays:"「三下五去二，慢一点。」他把手按在你手上。看山小时候，爸爸也是这样教看山捕鱼的。知乎上有人说：有些爱，只能用手教，不能用嘴说。",styleNote:"用一个具体动作（三下五去二）收尾，把八年的秘密变成一门手艺。不解释，只交接。",text:["我坐下了。","他把算盘推到我面前，说，先学姿势。手要虚，腕要沉。","我笨手笨脚拨了半天，珠子乱跳。旁边的老太太笑得直拍桌子。","我爸没笑，他伸手把我的手指按住，说，三下五去二，慢一点。","那天下午我学会了三个口诀。回家的路上，他走在我前面，步子比平时轻。"]},
+    B_E3:{mood:"遗憾",style:"留白型",ksays:"「明天不去了」，后面什么都没有。看山盯着这行字看了很久，一个字都不敢往后面加。知乎上有人说：有些话不是没写完，是写不下去了。",styleNote:"账本最后一行「明天不去了」之后什么都没写。作者让沉默承担全部重量。",text:["我一直没问。他也没说。","我们就这么过了三年。他六点出门，我上班，晚上一起吃饭，看新闻。","他走的那天很突然。早上他还系了鞋带，晚上就没再醒。","整理遗物的时候，我又翻出那本账本。","最后一页多了一行，是他后来加上去的：明天不去了。","后面什么都没有。没有原因，没有交代，没有一句留给我的话。"]},
+    B_E4:{mood:"反转",style:"揭底型",ksays:"账本上「她没来」的那个人，今天来了。看山的尾巴不自觉摇了一下。知乎上有人写过：最深的爱不是想念，是把对方没做完的事做完。",styleNote:"把八年的「离家」翻转成「替她记账」。最后一行划掉时遗憾被清偿；掏钥匙一次成功，是全篇唯一的松绑信号。",text:["我说，爸，回家吧。","他把算盘收进布套，没起身。他说，再等半小时。","六点半，进来一个姑娘，进门就问，周老师在吗。","我爸把账本翻到最后一页，推过去。那行「今天没去，她没来」，说的就是她。","我妈生前资助过一个学生，供到高二，家里断了供。这事她走前一个月还在念叨，说差一步。","这姑娘后来自己考出来了，今年评上高级会计师。我爸教了她三年口诀，就为等今天她来，把这行字划掉。","她划掉那行字，在后面签了自己的名字。三千零六十二人，账清了。","回家路上他说，你妈走得急，账没记完。我替她记了八年。","到家门口，他掏钥匙，这一次，一下就掏出来了。"]},
+    B_E5:{mood:"释然",style:"揭底型",ksays:"「你妈走了以后，我就不想在家待着了。」看山想，要是极夜里没有星星，看山也不想待在冰上。知乎上有人写过：有些秘密不是藏，是不知道怎么说。",styleNote:"把「记账」从钱翻成人。一辈子算账的人，退休后算的是他遇见过的人。",text:["他没回头，一边走一边说，都是来学算盘的。","我说，教了八年？","他说，八年。你妈嫌我不务正业，说退休了就该在家待着。","我说，那你还去。","他停下来，背对着我说了一句：你妈走了以后，我就不想在家待着了。","然后他接着往前走，没再说话。","那三千零六十二个名字里，有一半是他教过的，一半是他想教的。"]},
+    B_E6:{mood:"释然",style:"陪伴型",ksays:"你坐了一整天，给老人倒水。他说「明天还来吗」，你说来。看山最喜欢这种结局。知乎上最多人说想要的，不是和解，是不用说话就坐在一起。",styleNote:"没有和解的台词，只有一起坐公交。陪伴是用行动写的，不是用嘴说的。",text:["第二天我五点半就起来了。","他开门看见我，愣了一下，没问。","公交上他坐窗边，我坐他旁边。他把报纸分了我一半。","到了活动中心，他跟那些老人介绍我，说，我儿子。","那三个字他说得很轻，但是说的时候，下巴抬了一下。","我在那儿坐了一整天。他教算盘，我在旁边给老人倒水。","回家的路上他说，明天还来吗。我说，来。"]},
+    B_E7:{mood:"遗憾",style:"托付型",ksays:"「这些名字，你替我记着。」看山把这句记在了小本子上——看山的小本子上，全是问题。知乎上有人说：一个人把事情交给你，是因为他知道他快记不住了。",styleNote:"把账本交出去的那一刻，父亲承认自己会消失。这是一句最轻的遗言。",text:["他说，算人。","他把账本推过来，说，这些名字，你替我记着。","我说，你自己记。","他说，我记不动了。","那天晚上他睡得很早。我坐在客厅，一页一页翻那本账本，翻到天亮。","三千零六十二个名字，我一个都不认识。","但我记住了最后一页那行字，笔迹轻得像怕吵醒谁。"]},
+    B_E8:{mood:"反转",style:"接力型",ksays:"「剩下的，你自己去教别人。」知乎上有人问：怎么知道一个人真的信任你？答：他把没做完的事交给你，不解释，不嘱咐，只说「你去」。看山觉得，这就是答案了。",styleNote:"一个一辈子只会算账的人，最后教会儿子的不是算术，是怎么记住别人。",text:["我说，教我吧。","他看了我很久，然后从柜子里拿出一副旧算盘——是我妈的，被扔过一次，他又捡回来了。","他说，这是你妈的。她不会用，一直嫌它占地方。","他教我的时候，手一直在抖，但口诀一个字都没错。","学到第七个口诀，他停下来，说，够了。","我说，还有吗。","他说，剩下的，你自己去教别人。"]}
+  }
+},
+C: {
+  id:"C", mood:"爽感",
+  srcLabel:"灵感来自知乎问题：挑战如何用一句话写出九个故事",
+  srcUrl:"https://www.zhihu.com/question/656640721",
+  quote:"我在那家公司干了九年，工位没换过。今天是我离职第一天，早上七点，我坐在小区花坛边，看着以前的同事一个个走进地铁口。",
+  start:"C0",
+  nodes:{
+    C0:{text:["九年，我做的系统只有一个功能：帮老板算出谁该被裁。","模型是我写的，规则是我调的，连那个红色按钮的圆角都是我一点点磨的。","昨天下午，老板把我叫进会议室，说，这次名单里有你，你理解的哦。","我说理解。然后我回到工位，把硬盘格式化了，只留下一个东西。"],choices:[{label:"我把那份名单发到了公司全员群。",next:"C1a"},{label:"我什么都没发，安静地走了。",next:"C1b"}]},
+    C1a:{text:["群里有三百二十七个人，包括老板。","名单是截图，很清晰。第一个名字是我，第二个是财务的小陈，她上个月刚生完孩子。","我先发的，然后才去交的工牌。","手机在口袋里震了整整一路。到地铁口的时候，已经有十七个人加我好友。","第一个给我发消息的是小陈。她只发了三个字：谢谢你。"],choices:[{label:"我回她：别谢我，我什么也没做。",next:"C2a1"},{label:"我把手机静音，回家睡觉了。",next:"C2a2"}]},
+    C1b:{text:["我什么都没发。工牌放在前台，门禁卡剪了，扔进垃圾桶。","出大门的时候保安跟我打招呼，说周哥今天走得早。","我说，不是走得早，是不来了。","他愣了愣，说，那祝你前程似锦。","我走到巷口，忽然想起来，我还有一件东西没带走。"],choices:[{label:"我回去拿了。",next:"C2b1"},{label:"算了，不要了。",next:"C2b2"}]},
+    C2a1:{text:["小陈又发了一条：名单上有我，是真的吗。","我盯着那行字看了很久。","名单是真的。但名单上的顺序是假的——模型算的是风险分，老板排的是他想裁的人的先后。","我改过一版规则，把「绩效」的权重调低了。那时候我以为自己在做技术。"],choices:[{label:"我告诉她：名单上的人，名单外的人，都是被算出来的。",next:"C_E1"},{label:"我说：你别想太多，先找下家。",next:"C_E3"}]},
+    C2a2:{text:["我一觉睡到晚上八点。醒来发现手机有四十多个未接来电。","有一个是老板的，三个是HR的，其余都是同事。","我泡了碗面，坐在阳台上吃。","楼下有人在遛狗，路灯一盏一盏亮起来。九年来我第一次在晚上八点看见我们小区的样子。"],choices:[{label:"我给老板回了个电话。",next:"C_E5"},{label:"我把手机卡拔了，扔进垃圾桶。",next:"C_E7"}]},
+    C2b1:{text:["我回去的时候，前台拦我了。她说，周哥，你工牌都交了。","我说我来拿我的东西，一个盒子。","她犹豫了一下，让我进去了。","我工位已经被人清了。纸箱在茶水间的角落，上面贴着一张便利贴，写着「待处理」。"],choices:[{label:"我打开箱子。",next:"C_E2"},{label:"我没打开，抱着走了。",next:"C_E4"}]},
+    C2b2:{text:["我走回了家。","路上经过一家便利店，买了一罐啤酒，坐在花坛边喝。","八点半，地铁口涌出一批人。我看见三个以前的同事，其中一个是我带过的实习生。","他看见我了，脚步慢了一下，然后装作没看见，低下头往前走了。"],choices:[{label:"我叫住了他。",next:"C_E6"},{label:"我看着他走远。",next:"C_E8"}]},
+    C_E1:{mood:"爽感",style:"揭底型",ksays:"「这不是我一个人的功劳，也不是我一个人的错。」三天后，那套系统被下线了。看山的尾巴竖起来了。知乎上最多人转发的结局不是砸办公室，是把规则的开关还给所有人。",styleNote:"主角做的不是报复，是把规则还给所有人。一句「谁都可以按」，比砸办公室有力量得多。",text:["我说，名单上的排名是假的，我改过一版规则。","她过了二十分钟才回：你有证据吗。","我说有。","我留了个后门——不是留给他们，是留给我自己。那套模型的每一次调参、每一次人工改分，后台都有记录。","我把日志导出来，发给小陈，附了一句话：这不是我一个人的功劳，也不是我一个人的错。","三天后，那套系统被下线了。老板在全员会上说这是技术调整。","没有人提我的名字。但小陈后来告诉我，那天会议室里，所有人都在看手机。"]},
+    C_E3:{mood:"遗憾",style:"旁观型",ksays:"「那套系统还在跑，只是换了个名字。」看山读到这句，耳朵慢慢放平了。知乎上有人说：沉默是最贵的选择，因为你要用很多年来付账。",styleNote:"主角选择了体面的沉默，代价是永远无法确认自己有没有改变什么。爽感被替换成了成年人的疲惫。",text:["我说，你别想太多，先找下家。","她回了个「好」。","之后我们没再聊过。","过了一个月，我听说她去了另一家公司，薪水降了三千。","又过了两个月，我在地铁上碰见她。她抱着孩子，很累的样子。我们互相点了个头。","我想说点什么，最后什么也没说。","那套系统还在跑，只是换了个名字。"]},
+    C_E5:{mood:"爽感",style:"谈判型",ksays:"「不是威胁，是算账。这个我最熟。」看山不懂办公室，但看山懂「最熟」——狐狸闭着眼睛都摸得到冰层下面的鱼。知乎上有人说：九年最值钱的不是经验，是你比他更清楚这家公司的底。",styleNote:"用一句「我知道你们的算法怎么算的」把九年的委屈换成一个具体的数字。爽感来自清醒，不是来自愤怒。",text:["老板接得很快，像是等我这一通。","他说，小周，你今天冲动了。","我说，我不冲动。我给公司干了九年，你们算我值多少，我心里有数。","他沉默了三秒。","我说，我要N+1，加上我这九年调规则攒下来的记录，你们自己看着办。","他说，你这是在威胁公司。","我说，不是威胁，是算账。这个我最熟。","赔偿到账那天，我给他回了一条消息：谢谢。他没回。"]},
+    C_E7:{mood:"释然",style:"断线型",ksays:"你把手机卡拔了扔了，只告诉了家里三个人新号码。看山想，狐狸搬家也是这样——旧窝不要了，只留三个记得住的洞口。知乎上有人说：结束一段关系，有时只需要一个新号。",styleNote:"最彻底的解法是拔掉卡。不是和解，也不是报复，是让那九年彻底结束。",text:["我把卡拔了，扔进垃圾桶，连手机一起。","第二天我去办了个新号，只告诉了家里三个人。","我睡了一个很长的觉，醒来是中午，阳光照在地板上。","我开始找工作，面试的时候有人问我为什么离职，我说，公司裁员。","没有人追问。","半年后我在新公司带一个小团队。有一次开会，有人提到要做一个「人员优化模型」。","我说，这个不做。"]},
+    C_E2:{mood:"反转",style:"遗物型",ksays:"箱子最底下是一块硬盘，2023年的备份，九年了他还留着。看山窝里也挂着一样东西——爸爸送的鱼骨头。知乎上有人说：一个东西被留了九年，它就不再只是一个东西了。",styleNote:"箱子里不是纪念品，是一台旧服务器里的硬盘。主角拿走的不是回忆，是把柄。",text:["箱子里没有多少东西。一个马克杯、两本技术书、一盆死了的绿萝。","最底下是一块硬盘，贴着标签：2023.4 - 2025.11。","我认得这个标签。这是我刚入职那年，老板让我备份的第一版模型。","九年了，他还留着。","我把硬盘揣进兜里，抱着箱子走出大楼。","那块盘里有什么，我不知道。但我知道老板为什么一直没销毁它——因为他忘了，忘了这个东西也能反过来算他。"]},
+    C_E4:{mood:"遗憾",style:"留白型",ksays:"「待处理」的便利贴你撕下来，贴在冰箱上，一直贴着。看山路过的时候，会多看一眼。知乎上有人说：有些东西不打开，不是因为怕，是因为打开了就没有了。",styleNote:"主角抱着没打开的箱子走了，故事就停在那个「待处理」的便利贴上。有些账，人选择不算。",text:["我抱着箱子走了，没打开。","回去的路上箱子很沉，我以为是自己九年的东西。","到家放在阳台上，一直没拆。","三个月后搬家，我才打开。里面除了杯子书和死掉的绿萝，什么都没有。","那张「待处理」的便利贴还贴在箱盖上。","我把它撕下来，贴在冰箱上，一直贴着。"]},
+    C_E6:{mood:"爽感",style:"交接型",ksays:"「我知道，名单上有你，你怕。我当年也怕。」看山最佩服这种话——看山自己，就很少说得出口。知乎上有人说：最难说出口的不是愤怒，是「我也怕过」。",styleNote:"把「我也怕过」说出口，是这篇里唯一的柔软。爽不是赢，是不再装。",text:["我说，小杨。","他站住了，转过身，表情很僵。","我说，你别躲。我不是来找你的。","他说，周哥，我……","我说，我知道，名单上有你，你怕。我当年也怕。","他愣在那儿。","我说，我把模型的后台权限和日志位置发你，你自己去看。看完你就知道该怕谁了。","他加了我微信。那天晚上他给我发了很长一段话，我没回。","第二天，公司内网出现了一份匿名文档。"]},
+    C_E8:{mood:"遗憾",style:"克制型",ksays:"你看着他走远，啤酒罐捏变了形。最后你给老婆打电话说，我回来了，她说饭在锅里。看山是北极狐，看山最懂：走了很远的路之后，饭在锅里，就是最好的事。",styleNote:"主角看着实习生走远，什么也没做。爽感被抽掉，剩下一个成年人在花坛边喝完一罐啤酒。",text:["我看着他走远，啤酒罐在手里捏得变了形。","九年前我进公司的时候，也是这么低着头走路的。","那时候我以为，只要把活干好，就不会被算进去。","后来我亲手写了那个算法，才明白不是这样。","我又坐了一会儿，天完全黑了。","起身的时候，我把罐子扔进垃圾桶，走回家，路上给老婆打了个电话，说，我回来了。","她说，饭在锅里。"]}
+  }
+}
+};
+/* =========================================================
+   社区对照数据
+   全部通过 zhihu-cli search zhihu 检索得到，只保留摘要与原文链接，
+   不复制全文。构建期写入，运行期零请求。
+   ========================================================= */
+const COMMUNITY = {
+  A: [
+    {tags:["反转型","揭底型","民俗型"],votes:0,author:"lulu",
+     text:"我妈正抱着一个小不点，一脸幸福的样子。我当时就懵了，愣了半天，才挤出一句话：妈，这是……哪来的小孩啊？",
+     url:"https://zhuanlan.zhihu.com/p/718479444"},
+    {tags:["动作型","惊悚","民俗型"],votes:1,author:"忘忧草",
+     text:"水杯从林晓薇手中滑落，在地板上炸开细碎的玻璃花。",
+     url:"https://zhuanlan.zhihu.com/p/1991243203786081978"},
+    {tags:["克制型","旁观型","困守型","留白型"],votes:1,author:"灼灼",
+     text:"她也许希望得到关心，希望有人问问自己的近况……可这些期待并没有得到多少回应。",
+     url:"https://zhuanlan.zhihu.com/p/2105749463948186617"}
+  ],
+  B: [
+    {tags:["克制型","错位型"],votes:1,author:"爱吃苹果茶的无锋",
+     text:"遗憾的是，他从来没对父亲说过一句「我懂你」。父亲是个沉默的人，一辈子没跟他说过几句软话，表达关心的方式，从来只有埋头做事。",
+     url:"https://www.zhihu.com/question/2012833269205467448/answer/2090499572430906657"},
+    {tags:["留白型","托付型","接力型"],votes:0,author:"三岁半",
+     text:"本子的最后几页，记的，不是病情了。那上面写着一些更让我心碎的话，像是他趁着我睡着偷偷写下的。",
+     url:"https://zhuanlan.zhihu.com/p/2087134529022644652"},
+    {tags:["陪伴型","传承型","揭底型"],votes:2,author:"盛归归",
+     text:"他的爱，从来都不是轰轰烈烈的表达，而是藏在沉默里的牵挂，藏在细微处的温柔，不声不响，却从未缺席。",
+     url:"https://zhuanlan.zhihu.com/p/2035100670932559808"}
+  ],
+  C: [
+    {tags:["揭底型","谈判型","交接型"],votes:7,author:"金聿",
+     text:"裁员名单公布那天，领导笑着说，年轻人要去更广阔的天地。我签字道谢，二十分钟后把五年前他冒领的账发给了董事长。他慌了，我没回头。",
+     url:"https://zhuanlan.zhihu.com/p/2106317241742520494"},
+    {tags:["遗物型","反转型"],votes:0,author:"一苇",
+     text:"而审批人那一栏的签名，我闭着眼都认得。陈屿。我结婚六年的丈夫，我们公司的副总裁。那天下午我把名单从头到尾看了三遍，脸上什么表情都没有。",
+     url:"https://www.zhihu.com/question/1933418886285473144/answer/2107036140842833516"},
+    {tags:["克制型","旁观型","留白型"],votes:10,author:"四十七",
+     text:"我被裁员的第七天，在万象城负一楼，撞见了把我挤走的那帮人。我拽着我老公，脚下一个侧身，拐进了旁边的通道。",
+     url:"https://www.zhihu.com/question/652576703/answer/2111534057595073135"},
+    {tags:["断线型","旁观型"],votes:3,author:"阿黛尔",
+     text:"年会那天，我被裁了。上午收通知，晚上开年会。公司要赶人，那是一天都等不了啊。这不是爽文女主黑化反转点，这事儿老娘真的经历过啊。",
+     url:"https://www.zhihu.com/question/2085474343870646218/answer/2112116309991465856"}
+  ]
+};
+
+/* =========================================================
+   意象词典：阅读屏自动标注（每棵树一组，不互含）
+   ========================================================= */
+const KEYWORDS={
+  A:['那把锁','数数','碗筷','那锅饭'],
+  B:['账本','算盘','口诀','钥匙','保温杯'],
+  C:['名单','工牌','系统','模型']
+};
+
+/* =========================================================
+   流式续写配置
+   Access Secret 绝不放前端（赛事提交前检查第 6 项）。
+   部署时把 GROW_ENDPOINT 指向你自己的后端代理，由代理持有密钥
+   调用 zhida 的 /v1/chat/completions 并转发 SSE。
+   未配置时走离线示例，Demo 依然完整可玩。
+   ========================================================= */
+const GROW_ENDPOINT = "/api/grow";   // 同目录运行 server.js 即生效；standalone 版保持为空走离线示例
+
+const GROW_FALLBACK = {
+  A: "门开了。我妈手里没有纸，也没有锁。她看着我，说，你今天怎么走的是后门。我说前门锁了。她说，哦，那是我锁的，我忘了你今天不上晚自习。那天晚上她把锁扔了，第二天又买了一把新的。我一直没问为什么。",
+  B: "他没有回头。过了很久他说，你小时候算错一道题，我罚你站了半小时。我说我记得。他说，我那天在门外站了一小时。我说我不知道。他说，那就对了。",
+  C: "我把那份日志上传到了内网匿名板。第二天它被删了，第三天它又出现了，不是我发的。一周后有人在工位上贴了张纸条：第四版规则的权重，谁改的？没有人回答。但那套系统再也没有跑过。"
+};
+
+/* =========================================================
+   引擎：打字机 + 暗场 + 刘看山情绪 + 知乎来源标注
+   ========================================================= */
+const S = { tree:null, path:[], visited:{} };
+const $ = id => document.getElementById(id);
+const el = (t,c,h) => { const n=document.createElement(t); if(c)n.className=c; if(h!==undefined)n.innerHTML=h; return n; };
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2000);
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  // 首页隐藏浮动角色，其余屏显示；结局页改由卡片内动画承担（防右下角遮挡正文）
+  document.body.classList.toggle('in-story', id !== 's-home');
+  document.body.classList.toggle('at-end', id === 's-end');
+  window.scrollTo(0,0);
+}
+
+/* 刘看山动作切换：用真实素材的六个动作对应不同情绪 */
+const KS_MOOD_MAP = {
+  '遗憾':'sleep',   // 瞌睡，低头
+  '惊悚':'idle',    // 待机，警觉
+  '反转':'hello',   // 打招呼，意外
+  '爽感':'play',    // 运球，振奋
+  '释然':'walk',    // 晃悠，放松
+  '悬疑':'idle'
+};
+function setKanshan(mood, ctx){
+  let name = KS_MOOD_MAP[mood] || 'idle';
+  // 阅读页用「电脑」姿态，表示看山在陪你写
+  if(ctx === 'reading') name = 'work';
+  if(ctx === 'home') name = 'hello';
+
+  const next = 'assets/kanshan/' + name + '.gif';
+  // 浮动实例（阅读屏）
+  const fi = $('ksimg');
+  if(fi && fi.getAttribute('src') !== next) fi.setAttribute('src', next);
+  // 结局页卡片实例（情绪动画随 mood 切换，浮动实例此时隐藏）
+  const ci = document.querySelector('.ks-says .ksicon');
+  if(ci && ci.getAttribute('src') !== next) ci.setAttribute('src', next);
+  // 首页内联实例
+  const hi = $('ksHomeImg');
+  if(hi && ctx === 'home' && hi.getAttribute('src') !== next) hi.setAttribute('src', next);
+}
+
+/* 建索引 */
+Object.values(TREES).forEach(tree=>{
+  const idx={};
+  const walk=(id,par,ch)=>{
+    if(idx[id]||id===tree.start) {}
+    if(par) idx[id]={from:par,choice:ch};
+    const n=tree.nodes[id];
+    if(n&&n.choices) n.choices.forEach(c=>walk(c.next,id,c));
+  };
+  walk(tree.start,null,null);
+  Object.keys(tree.nodes).forEach(id=>{ if(!idx[id]&&id!==tree.start) walk(id,null,null); });
+  tree._idx=idx;
+  tree._endings=Object.keys(tree.nodes).filter(k=>!tree.nodes[k].choices);
+});
+
+function buildPathFor(tree,eid){
+  const idx=tree._idx; let cur=eid; const rev=[];
+  while(cur&&cur!==tree.start&&idx[cur]){ rev.push(idx[cur]); cur=idx[cur].from; }
+  const path=[{nodeId:tree.start}];
+  for(let i=rev.length-1;i>=0;i--){
+    path[path.length-1].label=rev[i].choice.label;
+    path.push({nodeId:rev[i].choice.next});
+  }
+  return path;
+}
+
+/* 打字机（点击任意处立即打完；支持意象词标注） */
+let _typer=null, _typerSkip=null;
+const _ESC={'&':'&amp;','<':'&lt;','>':'&gt;'};
+function markKw(s,kws){
+  let h=String(s).replace(/[&<>]/g,c=>_ESC[c]);
+  (kws||[]).forEach(w=>{ h=h.split(w).join('<span class="kw">'+w+'</span>'); });
+  return h;
+}
+function typeText(container, paragraphs, onDone, kws){
+  if(_typer){ clearInterval(_typer); _typer=null; }
+  if(_typerSkip){ document.removeEventListener('click', _typerSkip, true); _typerSkip=null; }
+  container.innerHTML='';
+  let pi=0, ci=0;
+  let p=null;
+  let finished=false;
+  const cursor=el('span','cursor');
+
+  function finish(){
+    if(finished) return;
+    finished=true;
+    if(_typer){ clearInterval(_typer); _typer=null; }
+    if(_typerSkip){ document.removeEventListener('click', _typerSkip, true); _typerSkip=null; }
+    container.innerHTML='';
+    paragraphs.forEach(t=>{ const pp=el('p'); pp.innerHTML=markKw(t,kws); container.appendChild(pp); });
+    if(onDone) onDone();
+  }
+
+  function next(){
+    if(finished) return;
+    if(pi>=paragraphs.length){ finish(); return; }
+    if(!p){ p=el('p'); container.appendChild(p); }
+    const text=paragraphs[pi];
+    if(ci<text.length){
+      if(cursor.parentNode) cursor.parentNode.removeChild(cursor);
+      p.innerHTML=markKw(text.slice(0,ci+1),kws);
+      p.appendChild(cursor);
+      ci++;
+    } else {
+      if(cursor.parentNode) cursor.parentNode.removeChild(cursor);
+      pi++; ci=0; p=null;
+    }
+  }
+  _typerSkip=function(){ if(_typer && !finished) finish(); };
+  document.addEventListener('click', _typerSkip, true);
+  _typer=setInterval(next,22);
+}
+
+/* 暗场 */
+function veil(show, cb){
+  const v=$('veil');
+  v.classList.toggle('show',show);
+  if(cb) setTimeout(cb,210);
+}
+
+/* 面包屑 */
+function renderCrumbs(host, path){
+  host.innerHTML='';
+  path.forEach((step,i)=>{
+    const d=el('button','crumb'+(i===path.length-1?' cur':' done'));
+    d.title='第'+(i+1)+'步';
+    d.onclick=()=>{
+      if(i===path.length-1) return;
+      veil(true,()=>{ S.path=S.path.slice(0,i+1); renderNode(); veil(false); });
+    };
+    host.appendChild(d);
+  });
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  moodTint(null);
+  setKanshan('idle', 'home');
+  const box=$('cards'); box.innerHTML='';
+  Object.values(TREES).forEach(tree=>{
+    const c=el('div','card');
+    c.innerHTML=`<div class="src"><a href="${tree.srcUrl}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${tree.srcLabel}</a></div>
+      <div class="qt">${tree.quote}</div>
+      <div class="ft"><span class="mood">${tree.mood}</span><span class="go">后来呢 →</span></div>`;
+    c.onclick=()=>{
+      S.tree=tree; S.path=[{nodeId:tree.start}];
+      veil(true,()=>{ renderNode(); veil(false); });
+    };
+    box.appendChild(c);
+  });
+  show('s-home');
+}
+
+/* ---------- 阅读 ---------- */
+function renderRead(tree,path,node){
+  moodTint(null);
+  renderCrumbs($('crumbs'),path);
+  const narrator=$('narrator');
+  narrator.classList.remove('show');
+  setTimeout(()=>narrator.classList.add('show'),600);
+
+  setKanshan(null, 'reading');
+  const prose=$('prose'); prose.innerHTML='';
+  const choices=$('choices'); choices.innerHTML='';
+  let choicesDone=false;
+
+  typeText(prose, node.text, ()=>{
+    if(choicesDone) return;
+    choicesDone=true;
+    // 选项延迟入场
+    node.choices.forEach((c,i)=>{
+      const b=el('button','choice');
+      b.innerHTML=`<span class="idx">${i===0?'A':'B'}</span>${c.label}`;
+      b.onclick=()=>{
+        if(b.dataset.clicked) return;
+        b.dataset.clicked='1';
+        path[path.length-1].label=c.label;
+        path.push({nodeId:c.next});
+        veil(true,()=>{ renderNode(); veil(false); });
+      };
+      choices.appendChild(b);
+      setTimeout(()=>b.classList.add('show'), i*400);
+    });
+  }, KEYWORDS[tree.id]||[]);
+  show('s-read');
+}
+
+/* ---------- 结局 ---------- */
+const MOODCLS={遗憾:'m1',反转:'m5',爽感:'m3',释然:'m2',惊悚:'m4',悬疑:'m4'};
+
+/* 背景随情绪浸染 */
+const MOODBG={'遗憾':'#0a0e1a','反转':'#1a1206','爽感':'#1a1408','释然':'#0c1310','惊悚':'#160809'};
+function moodTint(mood){
+  document.documentElement.style.setProperty('--bg', (mood&&MOODBG[mood])||'#0d0f14');
+}
+
+/* ---------- 探索树图（替代八宫格） ---------- */
+const ACCENT='#e05a3a';
+const MOODCOL={'遗憾':'#4a9fff','反转':'#ff9b4a','爽感':'#4aaf6e','释然':'#4a9fff','惊悚':'#9b7fff','悬疑':'#9b7fff'};
+function renderTreeMap(tree, path){
+  const host=$('grid8'); host.className='treemap'; host.innerHTML='';
+  const children={};
+  Object.keys(tree.nodes).forEach(id=>{
+    const n=tree.nodes[id];
+    if(n.choices) n.choices.forEach(c=>{ (children[id]=children[id]||[]).push(c.next); });
+  });
+  const dep={}; dep[tree.start]=0;
+  (function walk(id){ (children[id]||[]).forEach(c=>{ dep[c]=dep[id]+1; walk(c); }); })(tree.start);
+  const ys={};
+  tree._endings.forEach((eid,i)=>{ ys[eid]=i; });
+  (function mean(id){
+    if(ys[id]!=null) return ys[id];
+    const cs=children[id]||[];
+    const v=cs.reduce((s,c)=>s+mean(c),0)/cs.length;
+    ys[id]=v; return v;
+  })(tree.start);
+
+  const leafN=tree._endings.length;
+  const rowH=33, padT=14, padB=12, H=padT+leafN*rowH+padB;
+  const xs=[14,68,122,176];
+  const P={};
+  Object.keys(ys).forEach(id=>{ P[id]=[ xs[dep[id]], padT+ys[id]*rowH+rowH/2 ]; });
+
+  const curIds=path.map(p=>p.nodeId);
+  const curEnding=path[path.length-1].nodeId;
+  const lit={};
+  Object.keys(S.visited[tree.id]).forEach(k=>lit[k]=true);
+
+  let svg=`<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  /* 连线：当前路径点亮 */
+  Object.keys(children).forEach(id=>{
+    children[id].forEach(cid=>{
+      const [x1,y1]=P[id], [x2,y2]=P[cid];
+      const on=curIds.includes(id)&&curIds.includes(cid);
+      const mx=(x1+x2)/2;
+      svg+=`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${on?ACCENT:'#262b3c'}" stroke-width="${on?1.8:1}" ${on?'':'opacity="0.75"'} />`;
+    });
+  });
+  /* 中途节点 */
+  Object.keys(P).forEach(id=>{
+    if(!tree.nodes[id].choices) return;
+    const [x,y]=P[id]; const on=curIds.includes(id);
+    svg+=`<circle cx="${x}" cy="${y}" r="${on?4.5:3.5}" fill="${on?ACCENT:'#2c3247'}" />`;
+  });
+  /* 结局叶子 */
+  tree._endings.forEach((eid,i)=>{
+    const [x,y]=P[eid];
+    const visited=!!lit[eid];
+    const cur=eid===curEnding;
+    const col=visited?(MOODCOL[tree.nodes[eid].mood]||'#889'):'#3a4055';
+    svg+=`<g data-eid="${eid}" style="cursor:pointer">`;
+    svg+=`<circle cx="${x}" cy="${y}" r="${cur?7:5.5}" fill="${col}" ${cur?`stroke="${ACCENT}" stroke-width="1.5"`:''} />`;
+    svg+=`<text x="${x+14}" y="${y+3.5}" font-size="10" fill="${visited?(MOODCOL[tree.nodes[eid].mood]||'#889'):'#565d73'}">${i+1}·${tree.nodes[eid].mood}</text>`;
+    svg+=`</g>`;
+  });
+  svg+='</svg>';
+  host.innerHTML=svg;
+
+  const cap=el('div','tcap');
+  cap.textContent='点亮的路是你走过的 · 点终点可直达那条线';
+  host.appendChild(cap);
+
+  host.querySelectorAll('g[data-eid]').forEach(g=>{
+    g.addEventListener('click',()=>{
+      const eid=g.getAttribute('data-eid');
+      if(eid===curEnding) return;
+      S.path=buildPathFor(tree,eid);
+      veil(true,()=>{ renderNode(); veil(false); });
+    });
+  });
+}
+
+function renderEnd(tree,path,node){
+  renderCrumbs($('crumbs2'),path);
+  const mood=node.mood||'结局';
+  setKanshan(mood);
+  moodTint(mood);
+
+  $('endtag').textContent=tree.mood+' · 第'+(path.length-1)+'层';
+  const m=$('endmood'); m.textContent=mood; m.className='endmood '+(MOODCLS[mood]||'m1');
+  $('endline').textContent='你没有写的那部分';
+
+  const et=$('endtext'); et.innerHTML='';
+  node.text.forEach(p=>et.appendChild(el('p','',p)));
+
+  /* ③ 海报：收束句竖排大字 + 情绪印章 */
+  const lastP=node.text[node.text.length-1]||'';
+  let sent=lastP.split(/[。！？…]/).filter(s=>s.trim()).pop()||lastP;
+  if(sent.length>16) sent=(sent.split(/[，,]/).pop()||sent);
+  const closer=sent.replace(/^[，、「」\s]+|[，、「」\s]+$/g,'').slice(-12);
+  const pc=$('pcol');
+  pc.textContent=closer||mood;
+  pc.style.color=MOODCOL[mood]||'#e8e6f0';
+  pc.style.fontSize=(closer.length<=8?28:(closer.length<=10?24:21))+'px';
+  const ps=$('pseal');
+  ps.textContent=mood;
+  ps.style.color=MOODCOL[mood]||'#e05a3a';
+  ps.style.borderColor=MOODCOL[mood]||'#e05a3a';
+  const eid=path[path.length-1].nodeId;
+  $('pmeta').textContent='《后来》 · '+tree.mood+' · '+(tree._endings.indexOf(eid)+1)+' / 8';
+
+  // 刘看山说
+  $('ksbody').innerHTML=node.ksays||'每一条路都是你选的，每一条路都算数。';
+
+  // 路径回放
+  const rl=$('replaylist'); rl.innerHTML='';
+  path.forEach((step,i)=>{
+    if(!step.label) return;
+    const r=el('div','rstep');
+    r.innerHTML=`<span class="n">${i+1}</span><span class="t">${step.label}</span>`;
+    rl.appendChild(r);
+  });
+
+  $('styletext').innerHTML=`<strong>${node.style||'一种结局'}。</strong>${node.styleNote||''}`;
+
+  // 社区对照：按写法匹配
+  renderCommunity(tree, node);
+
+  // 重置「再长一枝」
+  $('grow-out').textContent='';
+  const gs=$('grow-status');
+  gs.className='grow-status';
+  gs.textContent=GROW_ENDPOINT
+    ? '由知乎直答实时续写，每次结果都不一样。'
+    : '离线示例模式。部署后端代理后，这里会由知乎直答实时流式续写。';
+  $('btn-grow').disabled=false;
+  $('btn-grow').textContent='生成一个新的结局';
+
+  // 探索树图（替代八宫格）
+  if(!S.visited[tree.id]) S.visited[tree.id]={};
+  S.visited[tree.id][path[path.length-1].nodeId]=true;
+  renderTreeMap(tree, path);
+
+  const lit=Object.keys(S.visited[tree.id]).length;
+  $('btn-next').textContent=lit>=tree._endings.length?'八种结局都走过了':`再走一条（已解锁 ${lit}/8）`;
+  $('btn-next2').textContent=lit>=tree._endings.length?'八种结局都走过了':`再走一条（已解锁 ${lit}/8）`;
+  /* 探索层折叠：每次到达结局先给情绪落点，用户选择再展开 */
+  $('endExplore').classList.remove('open');
+  $('btn-unfold').style.display='';
+  show('s-end');
+}
+
+/* ---------- 社区对照 ---------- */
+function renderCommunity(tree,node){
+  const pool=COMMUNITY[tree.id]||[];
+  const style=node.style||'';
+  let hit=pool.filter(c=>c.tags.includes(style));
+  if(hit.length<2) hit=hit.concat(pool.filter(c=>!hit.includes(c))).slice(0,2);
+  else hit=hit.slice(0,2);
+
+  $('cnote').textContent=hit.length
+    ? `同样是「${style}」这种收尾，知乎上有人这样写过——下面是检索到的真实回答摘要，点作者名可读原文。`
+    : '';
+
+  const list=$('clist'); list.innerHTML='';
+  hit.forEach(c=>{
+    const d=el('div','citem');
+    const vote=c.votes>0?`${c.votes} 赞 · `:'';
+    d.innerHTML=`<div class="ct">${c.text}</div>
+      <div class="cm"><span>${vote}</span><a href="${c.url}" target="_blank" rel="noopener">${c.author} · 读原文 →</a></div>`;
+    list.appendChild(d);
+  });
+}
+
+/* ---------- 再长一枝：流式续写 ---------- */
+let _growing=false;
+async function growBranch(){
+  if(_growing) return;
+  const tree=S.tree, path=S.path;
+  const node=tree.nodes[path[path.length-1].nodeId];
+  const out=$('grow-out'), gs=$('grow-status'), btn=$('btn-grow');
+  out.textContent=''; gs.className='grow-status';
+  btn.disabled=true; btn.textContent='看山去问了……';
+  _growing=true;
+
+  const chosen=path.map(s=>s.label).filter(Boolean).join(' → ');
+  const prompt=`这是一个没写完的故事。开头是：「${tree.quote}」\n读者走过的选择是：${chosen}\n`
+    +`请写出一个不同于以下结局的新结局，120到180字。只写场景、动作和对话，不写心理活动，`
+    +`至少包含一个具体可感的物件或数字，结尾留一个未解的疑问。不要解释，直接写正文。\n`
+    +`需要避开的已有结局：${(node.text||[]).join('').slice(0,60)}`;
+
+  // 未配置后端代理：走离线示例
+  if(!GROW_ENDPOINT){
+    const text=GROW_FALLBACK[tree.id]||'（离线示例未配置）';
+    gs.textContent='离线示例：这段文字是预置的。配置后端代理后将由知乎直答实时生成。';
+    let i=0;
+    const cursor=el('span','cursor');
+    const timer=setInterval(()=>{
+      if(i>=text.length){
+        clearInterval(timer);
+        if(cursor.parentNode) cursor.parentNode.removeChild(cursor);
+        btn.disabled=false; btn.textContent='再生成一个';
+        _growing=false;
+        return;
+      }
+      out.textContent=text.slice(0,++i);
+      out.appendChild(cursor);
+    },24);
+    return;
+  }
+
+  // 已配置代理：真流式
+  try{
+    const resp=await fetch(GROW_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query:prompt,model:'zhida-fast-1p5',stream:true})
+    });
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    gs.textContent='看山去请知乎的直答朋友写了，稍等……';
+
+    const reader=resp.body.getReader();
+    const dec=new TextDecoder();
+    let buf='', acc='';
+    const cursor=el('span','cursor');
+
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n');
+      buf=lines.pop();
+      for(const line of lines){
+        const s=line.trim();
+        if(!s.startsWith('data:')) continue;
+        const payload=s.slice(5).trim();
+        if(payload==='[DONE]') continue;
+        try{
+          const j=JSON.parse(payload);
+          const piece=j.choices?.[0]?.delta?.content||'';
+          if(piece){
+            acc+=piece;
+            out.textContent=acc;
+            out.appendChild(cursor);
+          }
+        }catch(e){ /* 忽略非 JSON 心跳 */ }
+      }
+    }
+    if(cursor.parentNode) cursor.parentNode.removeChild(cursor);
+    gs.textContent=acc?'由知乎直答实时生成 · 内容为 AI 创作':'未返回内容，请重试。';
+    if(!acc) gs.className='grow-status err';
+  }catch(err){
+    gs.className='grow-status err';
+    gs.textContent='生成失败（'+err.message+'）。已保留原结局，不影响其他路径。';
+    const text=GROW_FALLBACK[tree.id]||'';
+    if(text) out.textContent=text;
+  }finally{
+    btn.disabled=false; btn.textContent='再生成一个';
+    _growing=false;
+  }
+}
+
+function renderNode(){
+  const tree=S.tree, path=S.path;
+  const node=tree.nodes[path[path.length-1].nodeId];
+  if(!node) return;
+  if(node.choices) renderRead(tree,path,node);
+  else renderEnd(tree,path,node);
+}
+
+/* ---------- 分享卡 ---------- */
+function renderCard(){
+  const tree=S.tree, path=S.path;
+  const node=tree.nodes[path[path.length-1].nodeId];
+  $('sk-quote').textContent=tree.quote;
+  $('sk-mood').textContent=node.mood||'结局';
+  const labels=path.map(s=>s.label).filter(Boolean);
+  $('sk-path').textContent=labels.join('  →  ');
+  show('s-card');
+}
+
+function cardText(){
+  const tree=S.tree, path=S.path;
+  const node=tree.nodes[path[path.length-1].nodeId];
+  const labels=path.map(s=>s.label).filter(Boolean);
+  return `后来 · 一个没写完的知乎故事\n\n「${tree.quote}」\n\n我的结局：${node.mood}\n路径：${labels.join(' → ')}\n\n刘看山说：${node.ksays||''}\n\n知乎黑客松 S3 · 赛道二 · 刘看山 IP 创作授权`;
+}
+
+/* ---------- 事件 ---------- */
+$('btn-back').onclick=()=>{ veil(true,()=>{ renderHome(); veil(false); }); };
+$('btn-back2').onclick=()=>{ veil(true,()=>{ renderHome(); veil(false); }); };
+$('btn-back3').onclick=()=>{ veil(true,()=>{ renderNode(); veil(false); }); };
+$('btn-home').onclick=()=>{ veil(true,()=>{ renderHome(); veil(false); }); };
+$('btn-next').onclick=()=>{ S.path=[{nodeId:S.tree.start}]; veil(true,()=>{ renderNode(); veil(false); }); };
+$('btn-next2').onclick=()=>{ S.path=[{nodeId:S.tree.start}]; veil(true,()=>{ renderNode(); veil(false); }); };
+$('btn-unfold').onclick=()=>{
+  const ex=$('endExplore');
+  ex.classList.add('open');
+  $('btn-unfold').style.display='none';
+  ex.scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('btn-card').onclick=()=>renderCard();
+$('btn-grow').onclick=()=>growBranch();
+$('btn-copy').onclick=async()=>{
+  const txt=cardText();
+  try{
+    if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(txt); }
+    else { const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+    toast('已复制，去粘给朋友');
+  }catch(e){ toast('复制失败，请手动选中'); }
+};
+
+/* ---------- 启动 ---------- */
+renderHome();
+</script>
+</body>
+</html>
