@@ -10,7 +10,9 @@
 
 ## 直接体验
 
-**最简单**：打开 [`demo-houlai-standalone.html`](./demo-houlai-standalone.html)——单文件、GIF 已内联、零配置、离线可玩。手机浏览器直接打开也可以。
+**在线 Demo（点开即玩）**：https://houlai-story.app.workbuddy.host/?sharecode=G2XPZVINKL
+
+**本地最简单**：打开 [`demo-houlai-standalone.html`](./demo-houlai-standalone.html)——单文件、GIF 已内联、零配置、离线可玩。手机浏览器直接打开也可以。
 
 **完整版（含 AI 续写）**：
 
