@@ -399,6 +399,12 @@ body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画
   .endmood{font-size:32px;}
   .brand-title{font-size:34px;}
 }
+
+/* ---------- 90秒自动演示字幕 ---------- */
+.demo-cap{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:46px 26px 20px;text-align:center;pointer-events:none;background:linear-gradient(transparent,rgba(5,6,10,.92) 34%);transition:opacity .5s;}
+.demo-cap.done{opacity:0;}
+.demo-cap .dc-t{display:block;font-family:"Songti SC","Noto Serif SC",serif;font-size:16px;line-height:1.65;color:#e8e6f0;letter-spacing:.04em;text-shadow:0 2px 14px #000;}
+.demo-cap .dc-bar{display:block;height:2px;margin:13px auto 0;width:0;background:var(--accent);border-radius:2px;}
 </style>
 </head>
 <body>
@@ -1292,8 +1298,69 @@ $('ksHomeImg').onclick=(e)=>{
   _ksTipTimer=setTimeout(()=>tip.classList.remove('show'),3200);
 };
 
+
+/* ---------- 90 秒自动演示：URL 加 ?demo=1 ---------- */
+function runDemo(){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const waitFor=(fn,timeout)=>new Promise((resolve,reject)=>{
+    const t0=Date.now();
+    const iv=setInterval(()=>{
+      let v=null; try{ v=fn(); }catch(e){}
+      if(v){ clearInterval(iv); resolve(v); }
+      else if(Date.now()-t0>(timeout||15000)){ clearInterval(iv); reject(new Error('demo timeout')); }
+    },80);
+  });
+  const cap=el('div','demo-cap');
+  cap.innerHTML='<span class="dc-t"></span><span class="dc-bar"></span>';
+  document.body.appendChild(cap);
+  const say=(text,ms)=>{
+    cap.querySelector('.dc-t').textContent=text;
+    const bar=cap.querySelector('.dc-bar');
+    bar.style.transition='none'; bar.style.width='0%';
+    requestAnimationFrame(()=>{ bar.style.transition='width '+ms+'ms linear'; bar.style.width='100%'; });
+  };
+  (async()=>{
+    try{
+      renderHome();
+      say('知乎的短篇回答，常常在最好的地方断掉。',9000);
+      await sleep(4800);
+      say('《后来》让读者走进断点，自己选一条路走完。',4200);
+      await sleep(4200);
+      const first=document.querySelector('#cards .card');
+      if(first) first.click(); else return;
+      const msgs=[
+        '每读一段，刘看山会接一句话——它真的在陪你读。',
+        '每个选项，都是一句「后来发生的事」。',
+        '选择真的会改变走向，不是换汤不换药的按钮。'
+      ];
+      for(let i=0;i<3;i++){
+        await waitFor(()=>document.querySelector('#choices .choice'));
+        say(msgs[i]||'选择会改变故事的走向。',9000);
+        await sleep(8500);
+        const b=document.querySelector('#choices .choice');
+        if(!b) break;
+        b.click();
+        await sleep(700);
+      }
+      await waitFor(()=>document.querySelector('#s-end.on')?true:null);
+      say('三条故事线，二十四个结局。你走到的，是自己选的那一个。',14000);
+      await sleep(7000);
+      say('先给情绪落点：收束句、竖排海报、刘看山点评。',7000);
+      await sleep(7000);
+      const ub=$('btn-unfold');
+      if(ub && ub.style.display!=='none') ub.click();
+      say('再展开：走过的路、知乎上的人怎么写、整棵探索树。',11000);
+      await sleep(11000);
+      const bc=$('btn-card'); if(bc) bc.click();
+      say('《后来》——那些没写完的知乎故事，刘看山陪你走完。',9000);
+      await sleep(8500);
+      cap.classList.add('done');
+    }catch(e){ say('演示结束',2000); }
+  })();
+}
+
 /* ---------- 启动 ---------- */
-renderHome();
+if(/[?&]demo=1/.test(location.search)) runDemo(); else renderHome();
 </script>
 </body>
 </html>
