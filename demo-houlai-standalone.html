@@ -504,7 +504,12 @@ body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画
     </div>
     <div class="btnrow">
       <button class="btn primary" id="btn-copy">复制这张卡的文字</button>
+      <button class="btn" id="btn-image">生成图片卡</button>
       <button class="btn" id="btn-home">回到开头</button>
+    </div>
+    <div id="card-preview-wrap" style="display:none;text-align:center;margin-top:20px;width:100%;">
+      <img id="card-preview" alt="分享卡预览" style="width:100%;max-width:300px;border-radius:12px;display:block;margin:0 auto;">
+      <div id="card-save-tip" style="font-family:var(--sans);font-size:11.5px;color:var(--ink3);margin-top:12px;line-height:1.7;">长按图片保存到相册，发给朋友</div>
     </div>
   </div>
 </div>
@@ -1168,6 +1173,68 @@ function cardText(){
   return `后来 · 一个没写完的知乎故事\n\n「${tree.quote}」\n\n我的结局：${node.mood}\n路径：${labels.join(' → ')}\n\n刘看山说：${node.ksays||''}\n\n知乎黑客松 S3 · 赛道二 · 刘看山 IP 创作授权`;
 }
 
+/* ---------- 生成图片卡：canvas 手绘，不引外部库 ---------- */
+function wrapCJK(ctx,text,maxW){
+  const lines=[]; let line='';
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW && line){ lines.push(line); line=ch; }
+    else line+=ch;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+function makeCard(){
+  const tree=S.tree, path=S.path;
+  const node=tree.nodes[path[path.length-1].nodeId];
+  const labels=path.map(s=>s.label).filter(Boolean);
+  const W=750, H=1200, PAD=60;
+  const SERIF='"Songti SC","Noto Serif SC","Source Han Serif SC",serif';
+  const SANS='-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+  function drawAll(cc,img){
+    cc.fillStyle='#0d0f14'; cc.fillRect(0,0,W,H);
+    cc.fillStyle='#5a5870'; cc.font='500 20px '+SANS;
+    cc.fillText('后 来 · 一 个 没 写 完 的 知 乎 故 事',PAD,84);
+    cc.fillStyle='#e05a3a'; cc.fillRect(PAD,108,64,3);
+    let y=196;
+    cc.fillStyle='#e8e6f0'; cc.font='32px '+SERIF;
+    wrapCJK(cc,tree.quote,W-PAD*2).slice(0,8).forEach(ln=>{ cc.fillText(ln,PAD,y); y+=58; });
+    y+=52;
+    cc.fillStyle='#5a5870'; cc.font='500 18px '+SANS;
+    cc.fillText('我 走 到 的 结 局',PAD,y); y+=72;
+    cc.fillStyle='#e05a3a'; cc.font='bold 76px '+SANS;
+    cc.fillText(node.mood||'结局',PAD,y); y+=66;
+    cc.fillStyle='#a8a4b8'; cc.font='22px '+SERIF;
+    wrapCJK(cc,labels.join(' → '),W-PAD*2).slice(0,4).forEach(ln=>{ cc.fillText(ln,PAD,y); y+=40; });
+    cc.strokeStyle='#2a2d3a'; cc.lineWidth=1;
+    cc.beginPath(); cc.moveTo(PAD,H-168); cc.lineTo(W-PAD,H-168); cc.stroke();
+    cc.fillStyle='#3a4060'; cc.font='18px '+SANS;
+    cc.fillText('知乎黑客松 S3 · 赛道二 · 刘看山 IP 创作授权',PAD,H-58);
+    if(img) cc.drawImage(img,W-206,H-154,146,146);
+  }
+  function snap(img){
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    drawAll(cv.getContext('2d'),img);
+    return cv.toDataURL('image/png');
+  }
+  function done(img){
+    let url;
+    try{ url=snap(img); }
+    catch(e){
+      try{ url=snap(null); }
+      catch(e2){ toast('图片生成失败，请用在线版'); return; }
+    }
+    $('card-preview').src=url;
+    $('card-preview-wrap').style.display='block';
+    $('card-save-tip').textContent='图片已生成 · 长按保存到相册发给朋友';
+    $('card-preview-wrap').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  if(!WHISPER_GIF.idle){ done(null); return; }
+  const img=new Image();
+  img.onload=()=>done(img);
+  img.onerror=()=>done(null);
+  img.src=WHISPER_GIF.idle;
+}
+
 /* ---------- 事件 ---------- */
 $('btn-back').onclick=()=>{ veil(true,()=>{ renderHome(); veil(false); }); };
 $('btn-back2').onclick=()=>{ veil(true,()=>{ renderHome(); veil(false); }); };
@@ -1191,6 +1258,7 @@ $('btn-copy').onclick=async()=>{
     toast('已复制，去粘给朋友');
   }catch(e){ toast('复制失败，请手动选中'); }
 };
+$('btn-image').onclick=()=>makeCard();
 
 /* ---------- 启动 ---------- */
 renderHome();
