@@ -41,7 +41,21 @@ body{
   position:absolute;top:46px;right:0;
   width:78px;height:78px;pointer-events:none;
 }
-.ks-home img{width:100%;height:100%;display:block;object-fit:contain;}
+.ks-home img{width:100%;height:100%;display:block;object-fit:contain;cursor:pointer;}
+.ks-home{pointer-events:auto;}
+.ks-tip{
+  position:absolute;top:130px;right:0;width:max-content;max-width:210px;
+  background:var(--bg3);border:1px solid var(--rule);border-radius:10px;
+  padding:11px 14px;font-family:var(--sans);font-size:12px;line-height:1.7;color:var(--ink2);
+  opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;
+  pointer-events:none;z-index:30;text-align:left;
+}
+.ks-tip.show{opacity:1;transform:none;}
+.ks-tip::before{
+  content:'';position:absolute;top:-6px;right:28px;width:10px;height:10px;
+  background:var(--bg3);border-left:1px solid var(--rule);border-top:1px solid var(--rule);
+  transform:rotate(45deg);
+}
 /* 阅读/结局：浮动在右下，仅这两个屏显示 */
 .ks-float{
   position:fixed;bottom:12px;right:max(calc(50% - 240px + 8px), 8px);
@@ -85,36 +99,38 @@ body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画
   letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px;
 }
 .card{
-  border:1px solid var(--rule);background:var(--bg2);border-radius:8px;
-  padding:20px 18px 16px;margin-bottom:12px;cursor:pointer;position:relative;overflow:hidden;
+  border:1px solid var(--rule);background:var(--bg2);border-radius:10px;
+  padding:26px 22px 20px;margin-bottom:16px;cursor:pointer;position:relative;overflow:hidden;
   transition:border-color .22s,transform .18s,box-shadow .22s;
+  opacity:0;transform:translateY(14px);
 }
+.card.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease,border-color .22s,box-shadow .22s;}
 .card::before{
   content:'';position:absolute;inset:0;
   background:radial-gradient(ellipse at 20% 50%, var(--glow), transparent 70%);
   opacity:0;transition:opacity .3s;pointer-events:none;
 }
 .card:hover::before{opacity:1;}
-.card:hover{border-color:#3a3e52;box-shadow:0 4px 24px rgba(0,0,0,.3);}
+.card:hover{border-color:#4a4e62;box-shadow:0 6px 28px rgba(0,0,0,.38);}
 .card:active{transform:scale(.985);}
 .card .src{
   font-family:var(--sans);font-size:10px;color:var(--blue);
-  letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:5px;
+  letter-spacing:.06em;margin-bottom:14px;display:flex;align-items:center;gap:5px;
 }
 .card .src::before{
   content:'';display:inline-block;width:5px;height:5px;
   background:var(--blue);border-radius:50%;flex:none;
 }
 .card .qt{
-  font-size:15.5px;line-height:1.9;color:var(--ink);
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.75;color:var(--ink);
+  letter-spacing:.01em;
 }
-.card .ft{margin-top:13px;display:flex;align-items:center;justify-content:space-between;}
+.card .ft{margin-top:20px;display:flex;align-items:center;justify-content:space-between;}
 .card .mood{
-  font-family:var(--sans);font-size:10.5px;color:var(--accent);
-  background:var(--accent-soft);padding:3px 9px;border-radius:3px;letter-spacing:.06em;
+  font-family:var(--sans);font-size:11px;color:#fff;
+  background:var(--accent);padding:5px 12px;border-radius:3px;letter-spacing:.08em;
 }
-.card .go{font-family:var(--sans);font-size:10.5px;color:var(--ink3);letter-spacing:.1em;}
+.card .go{font-family:var(--sans);font-size:11px;color:var(--ink3);letter-spacing:.1em;}
 .home-foot{
   margin-top:auto;padding-top:28px;
   font-family:var(--sans);font-size:10.5px;color:var(--ink3);line-height:1.9;
@@ -397,8 +413,9 @@ body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画
   <div class="home-header">
     <!-- 首页内联角色，不遮挡卡片 -->
     <div class="ks-home">
-      <img id="ksHomeImg" src="assets/kanshan/hello.gif" alt="刘看山">
+      <img id="ksHomeImg" src="assets/kanshan/hello.gif" alt="刘看山" title="点一下看山">
     </div>
+    <div class="ks-tip" id="ksTip">选一个没写完的故事，看山陪你把它走完。</div>
     <div class="zhihu-badge">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
         <path d="M5 13.5 13 5l-1 5.5H19l-8 8.5 1-5.5H5z" fill="#4a7fff"/>
@@ -816,16 +833,21 @@ function renderHome(){
   moodTint(null);
   setKanshan('idle', 'home');
   const box=$('cards'); box.innerHTML='';
-  Object.values(TREES).forEach(tree=>{
+  Object.values(TREES).forEach((tree,i)=>{
     const c=el('div','card');
     c.innerHTML=`<div class="src"><a href="${tree.srcUrl}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${tree.srcLabel}</a></div>
       <div class="qt">${tree.quote}</div>
       <div class="ft"><span class="mood">${tree.mood}</span><span class="go">后来呢 →</span></div>`;
     c.onclick=()=>{
+      if(c.dataset.clicked) return;
+      c.dataset.clicked='1';
+      c.style.borderColor='var(--accent)';
+      c.style.boxShadow='0 0 0 1px var(--accent)';
       S.tree=tree; S.path=[{nodeId:tree.start}];
-      veil(true,()=>{ renderNode(); veil(false); });
+      setTimeout(()=>veil(true,()=>{ renderNode(); veil(false); }),160);
     };
     box.appendChild(c);
+    setTimeout(()=>c.classList.add('in'), 80+i*140);
   });
   show('s-home');
 }
@@ -863,9 +885,11 @@ function renderRead(tree,path,node){
       b.onclick=()=>{
         if(b.dataset.clicked) return;
         b.dataset.clicked='1';
+        b.style.borderColor='var(--accent)';
+        b.style.background='var(--accent-soft)';
         path[path.length-1].label=c.label;
         path.push({nodeId:c.next});
-        veil(true,()=>{ renderNode(); veil(false); });
+        setTimeout(()=>veil(true,()=>{ renderNode(); veil(false); }),170);
       };
       choices.appendChild(b);
       setTimeout(()=>b.classList.add('show'), i*400);
@@ -1251,6 +1275,14 @@ $('btn-copy').onclick=async()=>{
   }catch(e){ toast('复制失败，请手动选中'); }
 };
 $('btn-image').onclick=()=>makeCard();
+let _ksTipTimer=null;
+$('ksHomeImg').onclick=(e)=>{
+  e.stopPropagation();
+  const tip=$('ksTip');
+  tip.classList.add('show');
+  clearTimeout(_ksTipTimer);
+  _ksTipTimer=setTimeout(()=>tip.classList.remove('show'),3200);
+};
 
 /* ---------- 启动 ---------- */
 renderHome();
