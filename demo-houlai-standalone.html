@@ -160,8 +160,8 @@ body.at-end .ks-says .ksicon{width:46px;height:46px;}   /* 卡片内情绪动画
 }
 .narrator.show{opacity:1;}
 
-.prose{font-size:16px;line-height:2.1;color:var(--ink);letter-spacing:.01em;text-align:justify;}
-.prose p{margin:0 0 1em;}
+.prose{font-size:16px;line-height:2.1;color:var(--ink);letter-spacing:.01em;}
+.prose p{margin:0 0 1.45em;}
 .prose p:last-child{margin-bottom:0;}
 /* ② 首字下沉 */
 .prose p:first-child::first-letter{font-family:var(--serif);font-size:26px;line-height:1;letter-spacing:0;}
@@ -757,6 +757,11 @@ function typeText(container, paragraphs, onDone, kws){
   let p=null;
   let finished=false;
   const cursor=el('span','cursor');
+  // 首段整段直出：读者点进来立刻有内容可读，不用盯着空屏等打字
+  if(paragraphs.length){
+    const first=el('p'); first.innerHTML=markKw(paragraphs[0],kws); container.appendChild(first);
+    pi=1;
+  }
 
   function finish(){
     if(finished) return;
@@ -785,7 +790,7 @@ function typeText(container, paragraphs, onDone, kws){
   }
   _typerSkip=function(){ if(_typer && !finished) finish(); };
   document.addEventListener('click', _typerSkip, true);
-  _typer=setInterval(next,22);
+  _typer=setInterval(next,12);
 }
 
 /* 暗场 */
